@@ -107,9 +107,13 @@ for row in load_workbook(R / 'Products.xlsx', read_only=True).active.iter_rows(m
     for c in comps:
         f = match(c)
         if not f: missing.add(c)
-        items.append({'title': stem(f) if f else ' '.join(w[:1].upper() + w[1:] for w in c.split()), 'icon': f, 'blurb': bl_of(stem(f)) if f else '', 'video': vd_of(stem(f)) if f else vd_of(c), 'players': pl_of(stem(f)) if f else pl_of(c)})
+        items.append({'title': stem(f) if f else ' '.join(w[:1].upper() + w[1:] for w in c.split()), 'icon': f, 'blurb': bl_of(stem(f)) if f else '', 'video': vd_of(stem(f)) if f else vd_of(c), 'players': pl_of(stem(f)) if f else pl_of(c), 'genres': gen_of(stem(f)) if f else gen_of(c)})
     price = row[1] if len(row) > 1 and isinstance(row[1], (int, float)) else cfg['account_price']
-    accounts.append({'name': ' + '.join(i['title'] for i in items), 'items': items, 'badges': badges, 'price': price, 'platforms': plats})
+    ag = []
+    for i in items:
+        for x in i['genres']:
+            if x not in ag: ag.append(x)   # تصنيف الأكونت = تصنيفات ألعابه
+    accounts.append({'name': ' + '.join(i['title'] for i in items), 'items': items, 'badges': badges, 'price': price, 'platforms': plats, 'genres': ag})
 
 AP = cfg['account_tabs']  # الأكونت المشترك بيظهر في التبويبين
 accts = {t['id']: [a for a in accounts if t['platform'] in a['platforms']] for t in AP}
