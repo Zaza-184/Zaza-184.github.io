@@ -18,7 +18,11 @@ body{background:radial-gradient(900px 420px at 50% -80px,#0b2f66 0,transparent 7
 .hero img{width:min(190px,46vw);aspect-ratio:1;mix-blend-mode:lighten}
 .wa{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .wa a{font-size:13px;white-space:nowrap;color:#fff;text-decoration:none;font-weight:700;background:linear-gradient(180deg,#0a7fe8,#00479b);border:1px solid #3aa0ff;border-radius:99px;padding:7px 13px;direction:ltr}
-.bar{position:sticky;top:0;z-index:5;background:rgba(3,7,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 12px;display:grid;gap:8px;max-width:1100px;margin:0 auto}
+.bar{position:sticky;top:0;z-index:5;isolation:isolate;padding:10px 12px;display:grid;gap:8px;max-width:1100px;margin:0 auto}
+/* خلفية الشريط في طبقة لوحدها: وهو بيصغّر بتتقص من تحت من غير ما ارتفاع الصفحة يتغيّر (ده اللي كان بيعمل الرعشة) */
+.bar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:rgba(3,7,18,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:bottom .22s var(--eo)}
+.bar.cmp::before{bottom:var(--ch,0px)}
+.bar.cmp{pointer-events:none}.bar.cmp .top>*,.bar.cmp .row>*,.bar.cmp>.sbt,.bar.cmp>#q{pointer-events:auto}
 .tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .tabs button{font:800 15px Changa,sans-serif;color:var(--mu);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;flex:none;white-space:nowrap;cursor:pointer}
 .tabs button b{font-size:18px;margin-inline-end:5px}
@@ -239,15 +243,15 @@ body.gsq .zs,body.gsq .wa,body.gsq #home,body.gsq #nw{display:none}
 .bar #cnt{grid-area:cnt;white-space:nowrap;font-size:12px}.bar #sbt{grid-area:sbt}.bar #flt{grid-area:flt;padding:6px 12px;min-height:40px}.bar .tabs{grid-area:tabs}.bar #q{grid-area:q}
 .bl{display:none}
 .sbt{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:#fff;cursor:pointer}.sbt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.bar.so .sbt{border-color:var(--ps2)}
-.bar .tabs{margin-top:6px;max-height:46px;transition:max-height .25s var(--eo),opacity .2s,margin .25s}
+.bar .tabs{margin-top:6px;transition:opacity .18s,transform .22s var(--eo)}
 .bar .tabs button{padding:6px 12px;font-size:14px;min-height:38px}.bar .tabs button svg{width:16px!important;height:16px!important}
-.bar.cmp .tabs{max-height:0;opacity:0;margin-top:0;overflow:hidden;pointer-events:none}
-.bar #q{display:none;margin-top:6px;height:44px}.bar.so #q{display:block}.bar.cmp #q{display:none}
+.bar.cmp .tabs{opacity:0;transform:translateY(-8px);visibility:hidden;pointer-events:none;transition:opacity .18s,transform .22s var(--eo),visibility 0s .22s}
+.bar #q{display:none;margin-top:6px;height:44px;transition:opacity .18s}.bar.so #q{display:block}.bar.cmp #q{opacity:0;visibility:hidden}
 @media(min-width:700px){.bl{display:inline}.home{grid-template-columns:repeat(2,1fr)}.zs{height:290px}.zn{font-size:72px}.zt p{font-size:16px}.zk{width:190px;height:210px}.hero .zk img{width:134px;height:134px}.zk img:nth-child(3){width:144px;height:144px}.hero .zw img{width:110px;height:110px}.zlg{width:min(340px,60%)}.zl h1{font-size:24px}.zp{width:170px;height:170px}.zp i{width:60px;height:60px}.zp i:nth-child(1),.zp i:nth-child(3){left:55px}.zp i:nth-child(2),.zp i:nth-child(4){top:55px}}
 @media(min-width:900px){
 .bar,main,.home,.hero,.zh{max-width:1240px}
 .bar{grid-template-columns:auto auto 1fr minmax(240px,380px) auto;grid-template-areas:"back ttl cnt q flt" "tabs tabs tabs tabs tabs"}
-.bar #q,.bar.cmp #q{display:block;margin-top:0}.bar #sbt{display:none}
+.bar #q,.bar.cmp #q{display:block;margin-top:0;opacity:1;visibility:visible}.bar #sbt{display:none}
 .home{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .zs{height:340px}.zq{max-width:720px;margin:0 auto}
 dialog{margin:auto;border-radius:20px;max-height:86vh}#ai{height:min(720px,86dvh);width:min(540px,100%)}#dd{width:min(720px,100%)}
@@ -296,6 +300,12 @@ body.gsq #gn{display:none}
 .abt{color:#c3cfea;line-height:1.75;font-size:14px;margin:6px 0 12px}
 .crow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--tx);text-decoration:none;transition:transform .15s var(--eo)}.crow:active{transform:scale(.98)}
 .crow i{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}.crow div{flex:1;min-width:0;display:grid}.crow small{color:var(--mu);font-size:12px}.crow b{font-size:14.5px;line-height:1.5;unicode-bidi:plaintext;text-align:start}
+.crow.hw{align-items:flex-start}.crow.hw>div{gap:7px}.crow .hh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hst{font:700 12px Changa,sans-serif;font-style:normal;display:inline-flex;align-items:center;gap:6px;padding:2px 11px;border-radius:99px}.hst::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.hst.on{color:#35e08a;background:#16c46a22}.hst.no{color:#ff9b9b;background:#ff4b5522}
+.crow .hrs{display:grid;gap:3px}.crow .hr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}.crow .hr span{color:#c3cfea}
+.crow .hr b{font:800 14.5px Changa,sans-serif;color:var(--tx);text-align:left!important}.crow .hr.off span,.crow .hr.off b{color:#ff9b9b}.crow .hr.off b{font-weight:700}
+.crow .hn{margin:1px 0 0;color:var(--mu);font-size:12.5px}
 .crow .cw{background:#25d36622;color:#25d366}.crow .cf{background:#1877f233;color:#5aa2ff}.crow .cp{background:#ff6fd022;color:#ff6fd0}.crow .cc{background:#35e08a22;color:#35e08a}
 .fan3 img,.zk img{transition:opacity .4s}
 .crow b,.crow small{text-align:right!important;unicode-bidi:isolate!important}#ct .ft{display:flex}#ct .ft .gh{flex:1}
@@ -482,7 +492,7 @@ const C=window.CATALOG,$=s=>document.querySelector(s),E=s=>String(s??'').replace
 const oos=h=>h.replace(/(<button class="add"[^>]*>[^<]*<\/button>)+/,'<button class="add" disabled>نفذت الكمية</button>').replace('<article ','<article data-oos ');
 (function(){const S=L.oos||{},VD=L.videos||{},PS=L.pstock||{},HD=L.hide||{},ED=L.edit||{},CF=L.cfg||{},has=(m,t,k)=>(m[t]||[]).includes(k);
 if((CF.phones||[]).length){C.phones=CF.phones;C.pnames=CF.pnames||{}}
-if(CF.hours&&CF.hours.text)C.about={...(C.about||{}),hours:CF.hours.text};
+if(CF.hours&&CF.hours.text)C.about={...(C.about||{}),hours:CF.hours.text,hrs:CF.hours};
 C.tabs.forEach(t=>{const np=(CF.secprice||{})[t.id];if(np&&t.kind=='modded')C.games[t.id].forEach(g=>{if(g.price===t.price)g.price=np})});
 const ap=(t,g,kf,img)=>{const k=g._k=g._k||g[kf],e=(ED[t]||{})[k];if(VD[g.title])g.video=VD[g.title];
  if(e){for(const f of['price','blurb','genres','players','video','cat','badges','prices','items'])if(f in e)g[f]=e[f];if(e.img)g[img]=e.img;if(e.dn)g[kf]=e.dn;else if(e.items&&kf=='name')g.name=e.items.map(x=>x.title).join(' + ')}
@@ -648,16 +658,54 @@ function shelf(){const it=[];C.tabs.forEach(t=>V[t.id].list().forEach(g=>{if(g._
 $('#nw').innerHTML=it.length?`<div class="zhh"><h2>وصل حديثًا <b class="znb">جديد</b></h2></div><div class="zr">${it.map(([t,g])=>{const s=ico(g),n=g.name||g.title;return `<a class="zv" href="#${t.id}/${encodeURIComponent(V[t.id].key(g))}">${s?`<img loading="lazy" src="${encodeURI(s)}" alt="">`:`<div class="zph">${E(n[0])}</div>`}<b dir="auto">${E(n)}</b><small>${E(t.title)}</small></a>`}).join('')}</div>`:''}
 slider();shelf();favShelf();ZAI.init({C,isNew});
 const AB=C.about||{},ICW='<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M20.5 3.5A11.8 11.8 0 0 0 12 0 12 12 0 0 0 1.7 17.9L0 24l6.3-1.7A12 12 0 0 0 12 24a12 12 0 0 0 8.5-20.5zM12 21.9a9.9 9.9 0 0 1-5-1.4l-.4-.2-3.700 1 1-3.600-.2-.4A9.900 9.900 0 1 1 12 21.900zm5.400-7.400c-.3-.1-1.800-.9-2-1s-.5-.1-.7.1-.8 1-.9 1.100-.3.2-.6.1a8 8 0 0 1-4-3.500c-.3-.5.3-.5.9-1.600.1-.2.1-.4 0-.5s-.7-1.700-.9-2.300-.5-.5-.7-.5h-.6a1.200 1.200 0 0 0-.9.4 3.700 3.700 0 0 0-1.100 2.700 6.400 6.400 0 0 0 1.300 3.400 14.600 14.600 0 0 0 5.600 5c2.100.9 2.900 1 3.900.8a3.300 3.300 0 0 0 2.200-1.600 2.700 2.700 0 0 0 .2-1.600c-.1-.1-.3-.2-.6-.3z"/></svg>',ICF='<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M13.5 22v-8.2h2.8l.5-3.4h-3.300V8.300c0-1 .3-1.600 1.700-1.600H17V3.700c-.3 0-1.300-.2-2.400-.2-2.400 0-4 1.500-4 4.100v2.800H7.700v3.400h2.800V22z"/></svg>',ICP='<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.200 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></svg>',ICC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',pnm=p=>pn(p);
-$('#ct').innerHTML=`<h3>اتصل بنا</h3><div class="abh"><img src="assets/icon.png" alt=""><div><b>${E(AB.name||'ZAZA')}</b><small>${E(AB.tag||'')}</small></div></div><p class="abt">${E(AB.blurb||'')}</p><div class="zcl">${AB.address?`<a class="crow" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(AB.address)}"><i class="cp">${ICP}</i><div><small>العنوان</small><b>${E(AB.address)}</b></div></a>`:''}${AB.hours?`<div class="crow"><i class="cc">${ICC}</i><div><small>مواعيد العمل</small><b>${E(AB.hours)}</b></div></div>`:''}${C.phones.map(p=>`<a class="crow" target="_blank" rel="noopener" href="https://wa.me/2${p}"><i class="cw">${ICW}</i><div><b>${E(pnm(p))}</b><small dir="ltr">${E(p)}</small></div></a>`).join('')}<a class="crow" target="_blank" rel="noopener" href="${FB}"><i class="cf">${ICF}</i><div><b>${E(AB.fb_name||'فيسبوك')}</b><small>صفحتنا على فيسبوك</small></div></a></div><div class="ft"><button class="gh" id="ctx">إغلاق</button></div>`;
+$('#ct').innerHTML=`<h3>اتصل بنا</h3><div class="abh"><img src="assets/icon.png" alt=""><div><b>${E(AB.name||'ZAZA')}</b><small>${E(AB.tag||'')}</small></div></div><p class="abt">${E(AB.blurb||'')}</p><div class="zcl">${AB.address?`<a class="crow" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(AB.address)}"><i class="cp">${ICP}</i><div><small>العنوان</small><b>${E(AB.address)}</b></div></a>`:''}${AB.hours?`<div class="crow hw" id="hw"><i class="cc">${ICC}</i><div></div></div>`:''}${C.phones.map(p=>`<a class="crow" target="_blank" rel="noopener" href="https://wa.me/2${p}"><i class="cw">${ICW}</i><div><b>${E(pnm(p))}</b><small dir="ltr">${E(p)}</small></div></a>`).join('')}<a class="crow" target="_blank" rel="noopener" href="${FB}"><i class="cf">${ICF}</i><div><b>${E(AB.fb_name||'فيسبوك')}</b><small>صفحتنا على فيسبوك</small></div></a></div><div class="ft"><button class="gh" id="ctx">إغلاق</button></div>`;
 $('#ct').onclick=e=>{if(e.target==$('#ct')||e.target.id=='ctx')$('#ct').close()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){const z=b.dataset.z;if(z=='h'){location.hash='';scrollTo(0,0)}else if(z=='s'){if(location.hash)location.hash='';setTimeout(()=>$('#home').scrollIntoView({behavior:'smooth'}),80)}else if(z=='a')ZAI.open();else if(z=='q'){if(location.hash=='#search'){scrollTo({top:0,behavior:'smooth'});$('#qi').focus()}else goSearch()}else $('#ct').showModal();return}
+/* مواعيد العمل: أيام وساعات + حالة مفتوح/مقفول بتوقيت القاهرة (بتتحسب كل ما النافذة تتفتح) */
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],WK=[6,0,1,2,3,4,5],
+ dn=x=>String(x).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ـ/g,''),
+ t2m=v=>{const[h,m]=String(v).split(':').map(Number);return h*60+(m||0)},
+ p12=v=>{v=String(v);if(/منتصف/.test(v))return 0;if(/ظهر/.test(v))return 720;const m=v.match(/(\d{1,2})(?::(\d{2}))?\s*(ص|م)/);return m?(+m[1]%12+(m[3]=='م'?12:0))*60+(+m[2]||0):NaN},
+ fm=n=>{n=(n%1440+1440)%1440;const h=Math.floor(n/60),m=n%60;if(!n)return'12 منتصف الليل';if(n==720)return'12 ظهرًا';return(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+' '+(h<12?'ص':'م')};
+function cairo(){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()),g=k=>(p.find(x=>x.type==k)||{}).value,d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday'));if(d>=0)return{d,m:(+g('hour')%24)*60+(+g('minute'))}}catch(e){}const n=new Date();return{d:n.getDay(),m:n.getHours()*60+n.getMinutes()}}
+function hoursInfo(){const A=C.about||{},H=A.hrs,s=String(A.hours||'');let always=0,f=0,t=1440,off='';
+ if(H&&H.mode){always=H.mode=='always';if(!always){f=t2m(H.from);t=t2m(H.to)}off=H.off||''}
+ else if(/^\s*مفتوح\s*دائم/.test(s))always=1;
+ else if(/^\s*مفتوح\s*كل\s*يوم\s*ما\s*عدا/.test(s)){always=1;off=s.replace(/^.*ما\s*عدا\s*/,'')}
+ else{const m=s.match(/^\s*كل\s*يوم\s*من\s*(.+?)\s*إلى\s*(.+?)(?:\s*[،,]\s*(.+?)\s*إجازة)?\s*$/);if(!m)return null;f=p12(m[1]);t=p12(m[2]);off=m[3]||''}
+ if(!always&&(isNaN(f)||isNaN(t)||f==t))return null;
+ const o=off?DAYS.findIndex(d=>dn(off).includes(dn(d))):-1,note0=off&&o<0?off:'';
+ if(always){f=0;t=1440}else if(t<=f)t+=1440;
+ const T=Math.min(t,1440),sp=Math.max(0,t-1440),n=cairo();let open=false,end=null;
+ if(n.d!=o&&n.m>=f&&n.m<T){open=true;end=always?null:t%1440}
+ else if(sp&&(n.d+6)%7!=o&&n.m<sp){open=true;end=sp}
+ let note='';
+ if(open){if(end!=null)note='بيقفل '+fm(end)}
+ else for(let k=0;k<8;k++){const d=(n.d+k)%7;if(d==o||(k==0&&n.m>=f))continue;note='بيفتح '+(k==0?'النهارده':k==1?'بكرة':'يوم '+DAYS[d])+(always?'':' '+fm(f));break}
+ const tm=always?'طول اليوم':`<bdi>${fm(f)}</bdi> – <bdi>${fm(t)}</bdi>`,runs=[];let cur=null;
+ WK.forEach(d=>{if(d==o)cur=null;else if(!cur){cur=[d,d];runs.push(cur)}else cur[1]=d});
+ const nm=r=>r[0]==r[1]?DAYS[r[0]]:WK.indexOf(r[1])-WK.indexOf(r[0])==1?DAYS[r[0]]+' و'+DAYS[r[1]]:DAYS[r[0]]+' – '+DAYS[r[1]],
+  rows=o<0&&runs.length==1?[['كل يوم',tm,0]]:runs.map(r=>[nm(r),tm,0]);
+ if(o>=0)rows.push([DAYS[o],'إجازة',1]);
+ return{open,rows,note:note0?(note?note+' — ':'')+note0:note}}
+function hoursDraw(){const el=$('#hw');if(!el)return;const h=hoursInfo(),b=el.lastElementChild;
+ if(!h){b.innerHTML=`<small>مواعيد العمل</small><b>${E(AB.hours||'')}</b>`;return}
+ b.innerHTML=`<div class="hh"><small>مواعيد العمل</small><em class="hst ${h.open?'on':'no'}">${h.open?'مفتوح دلوقتي':'مقفول دلوقتي'}</em></div><div class="hrs">${h.rows.map(([d,v,x])=>`<div class="hr${x?' off':''}"><span>${E(d)}</span><b>${v}</b></div>`).join('')}</div>${h.note?`<p class="hn">${E(h.note)}</p>`:''}`}
+hoursDraw();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){const z=b.dataset.z;if(z=='h'){location.hash='';scrollTo(0,0)}else if(z=='s'){if(location.hash)location.hash='';setTimeout(()=>$('#home').scrollIntoView({behavior:'smooth'}),80)}else if(z=='a')ZAI.open();else if(z=='q'){if(location.hash=='#search'){scrollTo({top:0,behavior:'smooth'});$('#qi').focus()}else goSearch()}else{hoursDraw();$('#ct').showModal()}return}
 const q=e.target.closest('[data-aiq]');if(q)ZAI.open(q.dataset.aiq)});
 const gq=$('#gq');gq.addEventListener('click',()=>goSearch());
-const bar=$('#bar'),qq=$('#q');let ly=0;
-addEventListener('scroll',()=>{const y=scrollY;if(document.activeElement==qq){ly=y;return}if(y>ly+8&&y>100)bar.classList.add('cmp');else if(y<ly-8||y<40)bar.classList.remove('cmp');ly=y},{passive:true});
+const bar=$('#bar'),qq=$('#q');let ly=0,bacc=0;
+/* ارتفاع الصفوف اللي بتختفي (التبويبات + البحث) — بيتقاس من مكان الشريط الفعلي */
+const barCH=()=>Math.max(0,Math.round(bar.getBoundingClientRect().bottom-$('#back').getBoundingClientRect().bottom-6)),
+setCmp=v=>{if(v==bar.classList.contains('cmp'))return;if(v)bar.style.setProperty('--ch',barCH()+'px');bar.classList.toggle('cmp',v)};
+addEventListener('scroll',()=>{const y=scrollY,d=y-ly;ly=y;if(document.activeElement==qq||document.body.classList.contains('lk'))return;
+  if(y<40){bacc=0;setCmp(false);return}
+  if(innerHeight+y>=HR.scrollHeight-60)return;/* عند آخر الصفحة نسيب الحالة زي ما هي */
+  bacc=d*bacc<0?d:bacc+d;if(bacc>16&&y>100)setCmp(true);else if(bacc<-16)setCmp(false)},{passive:true});
+addEventListener('resize',()=>{if(bar.classList.contains('cmp'))bar.style.setProperty('--ch',barCH()+'px')});
 $('#sbt').onclick=()=>{bar.classList.toggle('so');bar.classList.remove('cmp');if(bar.classList.contains('so'))qq.focus()};
 qq.addEventListener('input',()=>{if(qq.value)bar.classList.add('so')});
-addEventListener('hashchange',()=>bar.classList.remove('cmp'));
+addEventListener('hashchange',()=>{bacc=0;bar.classList.remove('cmp')});
 function FV(){try{return JSON.parse(localStorage.zf||'[]')}catch(e){return[]}}
 function favShelf(){const f=FV().map(s=>{const[t,...r]=s.split('|'),k=r.join('|'),tb=C.tabs.find(x=>x.id==t);if(!tb||!V[t])return null;const g=V[t].list().find(x=>V[t].key(x)==k);return g?[tb,g]:null}).filter(Boolean);if(!f.length)return;
 $('#nw').insertAdjacentHTML('beforeend',`<div class="zhh"><h2>المفضلة ♥</h2></div><div class="zr">${f.map(([t,g])=>{const s=ico(g),n=g.name||g.title;return `<a class="zv" href="#${t.id}/${encodeURIComponent(V[t.id].key(g))}">${s?`<img loading="lazy" src="${encodeURI(s)}" alt="">`:`<div class="zph">${E(n[0])}</div>`}<b dir="auto">${E(n)}</b><small>${E(t.title)}</small></a>`}).join('')}</div>`)}

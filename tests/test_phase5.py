@@ -7,8 +7,11 @@ import os, sys, threading, http.server, functools, pathlib, json
 from playwright.sync_api import sync_playwright
 
 SITE = pathlib.Path(os.environ.get('ZAZA_SITE') or pathlib.Path(__file__).resolve().parent.parent)
-H = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SITE))
-H.log_message = lambda *a, **k: None
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a, **k): pass
+
+
+H = functools.partial(Q, directory=str(SITE))
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{srv.server_address[1]}/index.html'
