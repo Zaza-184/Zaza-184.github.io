@@ -15,3 +15,5 @@
 .faq{border:1px solid #2a2160;background:#0d0a24;border-radius:14px;margin:0 0 8px}.faq summary{min-height:48px;display:flex;align-items:center;padding:0 14px;font:700 15px Changa,sans-serif;cursor:pointer}.faq p{margin:0;padding:0 14px 12px;color:#c9c1ee;line-height:1.7;font-size:14px}
 .csoc{display:flex;gap:8px;flex-wrap:wrap}.csoc a{min-height:44px;padding:0 16px;display:grid;place-items:center;border-radius:99px;border:1px solid #2a2160;background:#0d0a24;color:#f1ecff;text-decoration:none;font:700 13px Changa,sans-serif}
 .zan{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#0b0720;text-align:center;padding:8px 12px;font:800 14px Changa,sans-serif}
+.cwn{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#3a2a06;border:1px solid #8a6414;color:#ffd98a;font-size:14px;line-height:1.6;display:grid;gap:8px}.cwn button{min-height:44px;border-radius:10px;border:1px solid #8a6414;background:none;color:#ffd98a;font:inherit;font-weight:700;cursor:pointer}
+.cl li.cwo{opacity:.75}.cl li.cwo em{text-decoration:line-through}.cl small{display:block;color:#ffd98a;font-size:12px;margin-top:2px}.cl li.cwo small{color:#ff9b9b}
