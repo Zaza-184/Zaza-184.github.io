@@ -48,11 +48,11 @@ function searchAcc(q){const c=nq(q);if(c.length<2)return[];return Prod.filter(p=
 const hs=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),fw=e=>nq(e.title.split(' ')[0]);
 const W=t=>{const f=Ent.filter(e=>e.tags.has(t)).length||1;return Math.log(1+Ent.length/f)};
 const AUDN=['horror','shooter','fighting','zombie','soulslike','dark'],aud=t=>['girls','kids','family'].includes(t),top=(e,t)=>{const l=(KB.top||{})[t]||[],n=e.title.toLowerCase(),i=l.findIndex(x=>n.includes(x));return i<0?0:Math.max(2,6-i*.35)};
-const rank=(tags,skip,neg)=>Ent.filter(e=>e!==skip&&!(neg&&neg.some(t=>e.tags.has(t)))&&!(tags.some(aud)&&AUDN.some(x=>e.tags.has(x)))&&(!plat||e.av.some(a=>a.tabTitle.includes(plat)))).map(e=>[e,tags.reduce((s,t)=>s+(e.tags.has(t)?W(t):0)+top(e,t),0)+(e.isnew?.05:0)-(e.av.every(x=>x.oos)?.3:0)]).filter(s=>s[1]>=.5).sort((a,b)=>b[1]-a[1]||hs(a[0].title)-hs(b[0].title)).map(s=>s[0]);
+const rank=(tags,skip,neg)=>Ent.filter(e=>e!==skip&&!(neg&&neg.some(t=>e.tags.has(t)))&&!(tags.some(aud)&&AUDN.some(x=>e.tags.has(x)))&&onP(e)).map(e=>[e,tags.reduce((s,t)=>s+(e.tags.has(t)?W(t):0)+top(e,t),0)+(e.isnew?.05:0)-(e.av.every(x=>x.oos)?.3:0)]).filter(s=>s[1]>=.5).sort((a,b)=>b[1]-a[1]||hs(a[0].title)-hs(b[0].title)).map(s=>s[0]);
 const div=l=>{const seen=new Set(),a=[],b=[];l.forEach(e=>{const k=fw(e);seen.has(k)?b.push(e):(seen.add(k),a.push(e))});return a.concat(b)};
 const simi=(e,n)=>div(rank([...e.tags].filter(t=>!['online','friends'].includes(t)),e).filter(x=>fw(x)!=fw(e))).slice(0,n);
-const avs=e=>{const l=plat?e.av.filter(a=>a.tabTitle.includes(plat)):e.av;return l.length?l:e.av},op=e=>avs(e).find(a=>!a.combo)||avs(e)[0]||e.open;
-const tabsOf=e=>{const m=[...new Set(avs(e).filter(a=>!a.combo).map(a=>a.tabTitle))];return m.length?m.join(' • '):'ضمن أكونت'};
+const okT=a=>!plat||(plat=='PS5'?['accounts5','accounts']:['modded','accounts']).includes(a.tab),onP=e=>!plat||e.av.some(okT),avs=e=>{const l=plat?e.av.filter(okT):e.av;return l.length?l:e.av},op=e=>avs(e).find(a=>!a.combo)||avs(e)[0]||e.open;
+const tabsOf=e=>{const m=[...new Set(avs(e).filter(a=>!a.combo).map(a=>a.tabTitle+(plat=='PS5'&&a.tab=='accounts'?' (بيشتغل على PS5)':'')))];return m.length?m.join(' • '):'ضمن أكونت'};
 const wal=t=>`https://wa.me/2${C.phones[0]}?text=${encodeURIComponent(t)}`;
 const href=e=>`#${op(e).tab}/${encodeURIComponent(op(e).key)}`;
 const ecard=e=>`<div class="zrc"><a class="zro" href="${href(e)}" data-zo>${e.icon?`<img src="${encodeURI(e.icon)}" alt="">`:'<i>🎮</i>'}<div><b dir="auto">${E(e.title)}${e.isnew?' <u>جديد</u>':''}</b><small>${E(e.ar[0]||e.title)} · ${E(tabsOf(e))}</small></div></a>${avs(e).some(x=>!x.oos)?`<a class="zrq" target="_blank" rel="noopener" href="${wal('أهلًا، عايز أطلب: '+e.title+' ('+op(e).tabTitle+')')}">عايزها</a>`:'<small>نفذت</small>'}</div>`;
@@ -60,7 +60,7 @@ const pcard=p=>`<div class="zrc"><div class="zro"><i>🔌</i><div><b dir="auto">
 const money=a=>a.price?a.price+' ج':'اسأل عن السعر';
 function found(e){const by={};e.av.forEach(a=>{(by[a.tabTitle]=by[a.tabTitle]||[]).push(a)});
 const ls=Object.entries(by).map(([t,a])=>{const s=a.filter(x=>!x.combo);return `• ${t} — ${s.length?money(s[0])+(s[0].oos?' ⛔ نفذت الكمية حاليًا':''):'ضمن أكونت فيه أكتر من لعبة'}`});
-return `${pick(['أيوه عندنا','موجودة يا صاحبي ✅','لقيتها ✅'])} ${e.title}${e.ar[0]?' ('+e.ar[0]+')':''}\n${ls.join('\n')}${plat&&!e.av.some(a=>a.tabTitle.includes(plat))?`\n⛔ مش موجودة لـ${plat}، الموجود لجهاز تاني بس.`:''}`}
+return `${pick(['أيوه عندنا','موجودة يا صاحبي ✅','لقيتها ✅'])} ${e.title}${e.ar[0]?' ('+e.ar[0]+')':''}\n${ls.join('\n')}${plat&&!onP(e)?`\n⛔ مش موجودة لـ${plat}، الموجود لجهاز تاني بس.`:''}`}
 function page(list,intro,extra,tg){last={list:div(list),off:0,intro,tags:tg};return more(intro,extra)}
 function more(intro,extra){const s=last.list.slice(last.off,last.off+6);last.off+=6;const left=last.list.length-last.off;
 return{t:(intro||'')+(left>0?'\n(لو عايز كمان اكتب "كمان" وهجيبلك غيرهم)':''),feat:s[0],ents:s.slice(1),tags:last.tags,...extra}}
@@ -100,14 +100,21 @@ return{t:`سؤال حلو! 🤔\n• ${A.title}: ${why(A)||'لعبة حلوة'}\
 if(/رايك في|رايك ب|ايه رايك|تنصحني ب|تنصح ب|تستاهل|كويسه ولا|حلوه ولا/.test(n)){const f=find(q);if(f.length&&f[0][1]>=.8){const e=f[0][0],w=why(e);return{t:`بصراحة ${e.title}${e.ar[0]?' ('+e.ar[0]+')':''}${w?': '+w+'.':''}${e.tags.has('cinematic')||e.tags.has('long')?' من النوع اللي بيستاهل وقتك.':''}\nلو بتحب النوع ده هتعشقها، ولو لا قولي وأرشحلك بديل 😉`,feat:e}}}
 return null}
 const PLRX=/(?:ps ?|بي ?اس ?|بلايستيشن ?|بلاي ?)([4٤5٥])/;
-function local(q){const n=nz(q).trim(),m=n.match(PLRX);
+function faqAns(n){const cf=(window.__zai||{}).cfg||{},AB=(C&&C.about)||{};
+if(/مواعيد|ساعات|بتفتحوا|بتقفلوا|فاتحين|مفتوح/.test(n)&&AB.hours)return{t:'مواعيد الشغل: '+AB.hours+' 🕒',ai:1,faq:1};
+if(/عنوان|فين مكانكم|فين المحل|فرعكم|مكانكم/.test(n)&&AB.address)return{t:'عنواننا: '+AB.address+' 📍',ai:1,faq:1};
+let best=null,bs=0;(cf.faq||[]).forEach(f=>{const a=nz(f.q).split(/\s+/).filter(w=>w.length>2),b=n.split(/\s+/),h=a.filter(w=>b.some(x=>x.includes(w)||w.includes(x))).length,s=a.length?h/a.length:0;if(s>bs){bs=s;best=f}});
+return best&&bs>=.6?{t:best.a,ai:1,faq:1}:null}
+function local(q){q=String(q).replace(/[؟?!]+/g,' ');const n=nz(q).trim(),m=n.match(PLRX);
 if(m){const p='PS'+('٤4'.includes(m[1])?'4':'5');plat=p;try{localStorage.setItem('zaza_plat',p)}catch(e){}
-if(n.replace(PLRX,'').replace(/[^\u0600-\u06FFa-z0-9]/g,'').length<2){const pq=pend;pend='';if(pq)return local0(pq);return{t:`تمام 👌 هرشّحلك ألعاب ${p} بس. تحب تلعب إيه؟`,chips:['أكشن','سباقات','مع صحابي','للبنات'],q:['لعبة أكشن','لعبة سباقات','لعبة مع صحابي','ألعاب بنات']}}}
+if(n.replace(PLRX,'').replace(/[^\u0600-\u06FFa-z0-9]/g,'').length<2){const pq=pend;pend='';if(pq)return local0(pq);return{t:`تمام 👌 هرشّحلك ألعاب ${p} بس. تحب تلعب إيه؟`,chips:['أكشن','سباقات','مع صحابي','للبنات'],q:['لعبة أكشن','لعبة سباقات','لعبة مع صحابي','ألعاب بنات'],plq:1}}}
 if(/(غير|بدل|اي) (الجهاز|المنصه)|الاتنين|ال ?جهازين/.test(n)){plat='';try{localStorage.removeItem('zaza_plat')}catch(e){}}
-if(!plat&&!/شاحن|دراع|وصل|كابل|حامل|جراب|ستاند|سكن|سعر|بكام|ازاي|مواعيد|عنوان/.test(n)){const tg=Object.keys(SYN).filter(k=>new RegExp(SYN[k]).test(n)),f=find(q)[0];
-if((tg.length||/رشح|عايز لعبه|عايز العاب|العاب|ألعاب/.test(n))&&!(f&&f[1]>=.8)&&!/\d{2,5}/.test(n)){pend=q;return{t:'بتلعب على إيه؟ عشان أرشحلك ألعاب تشتغل عندك بالظبط 🎮',chips:['PS4','PS5'],q:['PS4','PS5']}}}
+const fa=faqAns(n);if(fa)return fa;
+if(/ضمان|استرجاع|ترجيع|تبديل|استبدال|توصيل|شحن|تقسيط|دفع|فودافون|انستا|جهازين|اكتر من جهاز|حساب مشترك/.test(n))return{t:'ده بنأكده معاك مباشرة على واتساب عشان الرد يبقى دقيق 👇',wa:q};
+if(!plat&&!/جديد|شاحن|دراع|وصل|كابل|حامل|جراب|ستاند|سكن|سعر|بكام|ازاي|مواعيد|عنوان/.test(n)){const tg=Object.keys(SYN).filter(k=>new RegExp(SYN[k]).test(n)),f=find(q)[0];
+if((tg.length||/رشح|عايز لعبه|عايز العاب|العاب|ألعاب/.test(n))&&!(f&&f[1]>=.8)&&!/\d{2,5}/.test(n)){pend=q;return{t:'بتلعب على إيه؟ عشان أرشحلك ألعاب تشتغل عندك بالظبط 🎮',chips:['PS4','PS5'],q:['PS4','PS5'],plq:1}}}
 pend='';const res=local0(q);
-if(plat&&res&&/^مش فاهمك/.test(res.t||'')){const tg=Object.keys(SYN).filter(k=>new RegExp(SYN[k]).test(n)),sv=plat;if(tg.length){plat='';const alt=rank(tg);plat=sv;if(alt.length){const o=sv=='PS5'?'PS4':'PS5';pend=q;return{t:`مفيش حاجة بالمواصفات دي على ${sv} دلوقتي 😕 بس عندي على ${o}. تحب أوريك؟`,chips:['وريني على '+o],q:[o]}}}}
+if(plat&&res&&/^مش فاهمك/.test(res.t||'')){const tg=Object.keys(SYN).filter(k=>new RegExp(SYN[k]).test(n)),sv=plat;if(tg.length){plat='';const alt=rank(tg);plat=sv;if(alt.length){const o=sv=='PS5'?'PS4':'PS5';pend=q;return{t:`مفيش حاجة بالمواصفات دي على ${sv} دلوقتي 😕 بس عندي على ${o}. تحب أوريك؟`,chips:['وريني على '+o],q:[o],plq:1}}}}
 return res}
 function local0(q){const n=nz(q).trim();
 if(!n)return{t:'اكتب سؤالك وأنا معاك 😊'};
@@ -157,7 +164,18 @@ const ws=n.split(/\s+/).filter(w=>w.length>=4);
 if(ws.length){const l=Ent.map(e=>[e,ws.filter(w=>nz(e.blurb).includes(w)).length]).filter(s=>s[1]>=2).sort((a,b)=>b[1]-a[1]).map(s=>s[0]);if(l.length)return page(l,'ممكن تعجبك دي:')}
 const un=n.match(/(?:لعبه|العاب)\s+فيها\s+(\S+)/);if(un)return{t:`ملقيتش لعبة فيها ${un[1]} في الكتالوج 🤔 قولّي بتحب إيه وأدوّرلك على حاجة قريبة، أو اسأل الفريق على واتساب.`,chips:['أكشن 💥','رعب 👻','سباقات 🏎️','كورة ⚽','قصة قوية 🎬','ضحك مع صحابي 😂','هادية 🌿'],q:['لعبة أكشن','لعبة رعب','لعبة سباق','لعبة كورة','لعبة قصة قوية','لعبة مضحكة مع صحابي','لعبة هادية'],wa:q};
 return{t:'مش فاهمك أوي يا صاحبي 😅 قولّي بتحب إيه، أو اكتب اسم لعبة بأي شكل (عربي أو إنجليزي) وأنا أدوّر عليها.',chips:['أكشن 💥','رعب 👻','سباقات 🏎️','كورة ⚽','قصة قوية 🎬','ضحك مع صحابي 😂','هادية 🌿'],q:['لعبة أكشن','لعبة رعب','لعبة سباق','لعبة كورة','لعبة قصة قوية','لعبة مضحكة مع صحابي','لعبة هادية'],wa:q}}
-async function brain(q){if(Z.url){try{const r=await fetch(Z.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q})});if(r.ok){const j=await r.json();if(j&&j.t)return j}}catch(e){}}return local(q)}
+const AIW=/[؟?]|ينفع|هل |ليه|لماذا|ضمان|فرق|اختلاف|مناسب|احسن|أحسن|يشتغل|هيشتغل|جهازين|الأنسب|انسب/,hist=[],zc=()=>window.__zai||{},weak=r=>/^(مش فاهمك|ده بنأكده معاك)/.test((r&&r.t)||'');
+async function askAI(q){const zu=zc().url||Z.url;if(!zu)return null;const cf=zc().cfg||{},AB=(C&&C.about)||{};
+let l=search(q).filter(onP);if(!l.length&&M.list.length)l=M.list.filter(onP);if(!l.length&&M.tags.length)l=rank(M.tags);l=l.slice(0,12);
+const cands=l.map(e=>({t:e.title,ar:(e.ar||[])[0]||'',tags:[...e.tags].slice(0,8),on:onP(e)?1:0,ok:avs(e).some(x=>!x.oos)?1:0,tabs:[...new Set(avs(e).map(a=>a.tabTitle))].slice(0,3)}));
+const body={q:q.slice(0,300),plat,hist:hist.slice(-6),cands,facts:{about:{name:AB.name,tag:AB.tag,blurb:AB.blurb,hours:AB.hours,address:AB.address},faq:(cf.faq||[]).slice(0,12)}};
+const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);
+try{const r=await fetch(zu,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});if(!r.ok)return null;const j=await r.json();if(!j||typeof j.reply!='string'||!j.reply)return null;
+const pk=(j.picks||[]).map(i=>l[i]).filter(Boolean).slice(0,4),o={t:j.reply.slice(0,500),ai:1};if(pk[0])o.feat=pk[0];if(pk.length>1)o.ents=pk.slice(1);if(j.need_wa)o.wa=q;return o}finally{clearTimeout(tm)}}
+async function brain(q){let r=local(q);const n=nz(q);
+const f0=find(q)[0],lng=n.split(/\s+/).length>=5&&!(f0&&f0[1]>=.8);
+if((zc().url||Z.url)&&!r.plq&&!r.faq&&!/جديد|سله|اضف|أضف|ضيف|امسح|شيل|ازيك|اخبارك|عامل ايه|صباح|مساء|اهلا|سلام/.test(n)&&(weak(r)||lng||(AIW.test(q)&&!r.feat&&!(r.ents||[]).length&&!(r.prods||[]).length))){try{const j=await askAI(q);if(j)r=j}catch(e){}}
+hist.push({r:'u',t:q.slice(0,200)},{r:'a',t:String(r.t||'').slice(0,200)});if(hist.length>8)hist.splice(0,hist.length-8);return r}
 let D,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const CHIPS=['إيه الجديد؟','زهقان 😅','ألعاب بنات','ألعاب مع صحابي','لعبة هادية وقصيرة','عايز حاجة شبه Elden Ring','الشواحن','نكتة'];
 function mount(){D=$('#ai');D.innerHTML=`<div class="zah"><div><b>مساعد ZAZA</b><small>صاحبك في اختيار الألعاب والملحقات</small></div><button class="zx" id="aix" aria-label="إغلاق">✕</button></div><div id="zml"></div><div class="zqc">${CHIPS.map(c=>`<button data-q="${E(c)}">${E(c)}</button>`).join('')}</div><div class="zar"><input id="zaq" placeholder="اكتب سؤالك…" enterkeyhint="send" autocomplete="off" dir="auto"><button id="zas" aria-label="إرسال">↑</button></div>`;
