@@ -76,3 +76,5 @@ faq:[
 ],
 caps:{modded:'ألعاب PS4 معدّلة وجاهزة للتشغيل',accounts:'أكونتات PS4 بألعاب كاملة',accounts5:'أكونتات PS5 بأحدث الإصدارات',products:'دراعات وشواحن وكل ملحقات البلايستيشن'},
 fb:'https://www.facebook.com/share/1RF6cE3tkR/'};
+/* ترتيب الترشيحات: أول لعبة في القايمة هي اللي بتتقدّم الأول. أسماء بالإنجليزي حروف صغيرة. عدّل براحتك. */
+window.ZKB.top={girls:['it takes two','overcooked','stray','unravel 2','toy story','rayman legends','minecraft','unravel','spongebob','crash bandicoot 4','ico'],kids:['spongebob','toy story','lego city','lego marvel','lego batman','rayman legends','crash bandicoot n. sane','minecraft','sonic mania','team sonic racing','overcooked','ben 10','unravel 2'],family:['it takes two','overcooked','rayman legends','toy story','minecraft','lego marvel','unravel 2','crash team racing','team sonic racing'],coop:['it takes two','a way out','overcooked','unravel 2','rayman legends','lego marvel','minecraft'],friends:['it takes two','overcooked','a way out','rayman legends','crash team racing','team sonic racing','lego marvel','minecraft'],cooking:['overcooked']};

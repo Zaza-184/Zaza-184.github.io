@@ -1,5 +1,5 @@
 /* ZAZA service worker: الصور بتتخزن (بحد أقصى) وبتتحدّث في الخلفية، والصفحات والبيانات من الشبكة الأول، ولو أوفلاين بتفتح صفحة offline.html. */
-const V='zaza-v3',SHELL=['./','index.html','offline.html','assets/assistant.js','assets/logo.webp','data/kb.js'],MAXI=220;
+const V='zaza-v4',SHELL=['./','index.html','offline.html','assets/assistant.js','assets/logo.webp','data/kb.js'],MAXI=220;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>clients.claim()))});
 const trim=async c=>{const k=await c.keys();for(let i=0;i<k.length-MAXI;i++)await c.delete(k[i])};
