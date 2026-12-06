@@ -516,7 +516,7 @@ const vis=(t,l)=>l.filter(g=>!has(HD,t,g._k));
 Object.keys(C.games).forEach(t=>C.games[t]=vis(t,C.games[t]));C.originals=vis('originals',C.originals);
 Object.keys(C.accts).forEach(t=>C.accts[t]=vis(t,C.accts[t]));C.products=vis('products',C.products);
 C.tabs=C.tabs.filter(t=>(t.kind=='modded'?C.games[t.id]:t.kind=='originals'?C.originals:t.kind=='accounts'?C.accts[t.id]:C.products).length);
-if(CF.p4in5!==false&&C.accts.accounts&&C.accts.accounts5){const a5=C.accts.accounts5,have=new Set(a5.map(x=>x._k||x.name));C.accts.accounts.forEach(a=>{if(have.has(a._k||a.name))return;a5.push({...a,_p4:1,badges:['PS4 + PS5',...(a.badges||[]).filter(b=>!/^PS\d|PS4 \+ PS5|PS5/.test(b))]})})}
+if(CF.p4in5!==false&&C.accts.accounts&&C.accts.accounts5){const a5=C.accts.accounts5,have=new Set(a5.map(x=>x._k||x.name));C.accts.accounts.forEach(a=>{if(have.has(a._k||a.name))return;a5.push({...a,_p4:1,badges:['Data PS4',...(a.badges||[]).filter(b=>!/^PS\d|PS4 \+ PS5|PS5|^Data PS4/.test(b))]})})}
 if(Array.isArray(CF.tabs)&&CF.tabs.length){const o=CF.tabs,ix=t=>{const i=o.findIndex(z=>z.id==t.id);return i<0?999:i};C.tabs.forEach(t=>{const x=o.find(z=>z.id==t.id);if(x&&x.title)t.title=x.title});const keep=C.tabs.filter(t=>{const x=o.find(z=>z.id==t.id);return!(x&&x.hide)});if(keep.length)C.tabs=keep.sort((a,b)=>ix(a)-ix(b))}})();
 const pn=p=>(C.pnames||{})[p]||p;
 const wa=(p,t)=>`https://wa.me/2${p}?text=${encodeURIComponent(t)}`;
@@ -546,7 +546,7 @@ const emoji=n=>/ماوس/.test(n)?'🖱️':/سماعة/.test(n)?'🎧':/هار�
 const K={
  modded:t=>({kind:'modded',list:()=>C.games[t.id],key:g=>g._k||g.title,html:g=>card(icon([{title:g.title,icon:g.icon}]),g.title,g.ps2?['PS2']:[],price(g.price),t.title,g.blurb,0,addBtn(g.title,t.title,g.price))}),
  originals:t=>({kind:'originals',list:()=>C.originals,key:g=>g._k||g.title,html:g=>card(icon([{title:g.title,icon:g.icon}]),g.title,g.badges,g.prices.length?'':price(0),'',g.blurb,0,g.prices.length?g.prices.map(p=>addBtn(g.title,t.title,p[1],p[0])).join(''):addBtn(g.title,t.title,0))}),
- accounts:t=>({kind:'accounts',list:()=>C.accts[t.id],key:g=>g._k||g.name,html:g=>{const vb=g.badges.filter(b=>!/^PS\d|PS4 \+ PS5|PS5/.test(b)),nm=g.name+(vb.length?' '+vb.join(' '):'');return card(icon(g.items),g.name,[...(g.items.length>1?[g.items.length+' ألعاب']:[]),...g.badges],price(g.price),t.title,g.items.length==1?g.items[0].blurb:'',g.items.length>1,addBtn(nm+(g._p4?' [PS4 + PS5]':''),t.title,g.price))}}),
+ accounts:t=>({kind:'accounts',list:()=>C.accts[t.id],key:g=>g._k||g.name,html:g=>{const vb=g.badges.filter(b=>!/^PS\d|PS4 \+ PS5|PS5|^Data PS4/.test(b)),nm=g.name+(vb.length?' '+vb.join(' '):'');return card(icon(g.items),g.name,[...(g.items.length>1?[g.items.length+' ألعاب']:[]),...g.badges],price(g.price),t.title,g.items.length==1?g.items[0].blurb:'',g.items.length>1,addBtn(nm+(g._p4?' [Data PS4]':''),t.title,g.price))}}),
  products:t=>({kind:'products',list:()=>C.products,key:g=>g._k||g.name,html:g=>card(g.img?`<div class="ic n1"><img loading="lazy" src="${encodeURI(g.img)}" alt="${E(g.name)}"></div>`:`<div class="emo">${emoji(g.name)}</div>`,g.name,g.in_stock?[]:['نفذت الكمية'],price(g.price),'','',0,g.in_stock?addBtn(g.name,'',g.price):'<button class="add" disabled>نفذت الكمية</button>')})
 };
 const CAP={modded:'ألعاب PS4 معدّلة وجاهزة للتشغيل',ps5:'ألعاب PS5 معدّلة',ps3:'ألعاب PS3 معدّلة',originals:'نسخ أصلية بأنظمة Off و Online و Pr',accounts:'أكونتات PS4 بألعاب كاملة',accounts5:'أكونتات PS5 بأحدث الإصدارات',products:'دراعات وشواحن وكل ملحقات البلايستيشن'};
@@ -601,7 +601,7 @@ const slug=(t,k)=>{const s=t+'|'+k;let h=2166136261;for(let i=0;i<s.length;i++){
 function share(i){const g=CUR[i],n=g.name||g.title,u=location.href.split(/[#?]/)[0].replace(/[^/]*$/,'')+'g/'+slug(tab,V[tab].key(g))+'.html';
   if(navigator.share)navigator.share({title:n+' - ZAZA',text:n,url:u}).catch(e=>{if(!e||e.name!='AbortError')copy(u)});else copy(u)}
 function openD(i){const g=CUR[i],k=V[tab].kind,t=C.tabs.find(x=>x.id==tab);let items,nm,tags,rows=[['القسم',t.title]],add;
-  if(k=='accounts'){items=g.items;nm=g.name;tags=g.badges;const vb=g.badges.filter(b=>!/^PS\d|PS4 \+ PS5|PS5/.test(b));
+  if(k=='accounts'){items=g.items;nm=g.name;tags=g.badges;const vb=g.badges.filter(b=>!/^PS\d|PS4 \+ PS5|PS5|^Data PS4/.test(b));
     if((g.platforms||[]).length)rows.push(['المنصة',g.platforms.join(' + ')]);if(vb.length)rows.push(['النسخة',vb.join('، ')]);if(items.length>1)rows.push(['عدد الألعاب',items.length]);
     add=addBtn(nm+(vb.length?' '+vb.join(' '):''),t.title,g.price)}
   else{items=[{title:g.title,icon:g.icon,blurb:g.blurb,video:g.video,players:g.players}];nm=g.title;tags=g.badges||g.genres||[];if((g.genres||[]).length)rows.push(['التصنيف',g.genres.join('، ')]);

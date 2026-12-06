@@ -51,14 +51,15 @@ const AUDN=['horror','shooter','fighting','zombie','soulslike','dark'],aud=t=>['
 const rank=(tags,skip,neg)=>Ent.filter(e=>e!==skip&&!(neg&&neg.some(t=>e.tags.has(t)))&&!(tags.some(aud)&&AUDN.some(x=>e.tags.has(x)))&&onP(e)).map(e=>[e,tags.reduce((s,t)=>s+(e.tags.has(t)?W(t):0)+top(e,t),0)+(e.isnew?.05:0)-(e.av.every(x=>x.oos)?.3:0)]).filter(s=>s[1]>=.5).sort((a,b)=>b[1]-a[1]||hs(a[0].title)-hs(b[0].title)).map(s=>s[0]);
 const div=l=>{const seen=new Set(),a=[],b=[];l.forEach(e=>{const k=fw(e);seen.has(k)?b.push(e):(seen.add(k),a.push(e))});return a.concat(b)};
 const simi=(e,n)=>div(rank([...e.tags].filter(t=>!['online','friends'].includes(t)),e).filter(x=>fw(x)!=fw(e))).slice(0,n);
-const okT=a=>!plat||(plat=='PS5'?['accounts5','accounts']:['modded','accounts']).includes(a.tab),onP=e=>!plat||e.av.some(okT),avs=e=>{const l=plat?e.av.filter(okT):e.av;return l.length?l:e.av},op=e=>avs(e).find(a=>!a.combo)||avs(e)[0]||e.open;
-const tabsOf=e=>{const m=[...new Set(avs(e).filter(a=>!a.combo).map(a=>a.tabTitle+(plat=='PS5'&&a.tab=='accounts'?' (بيشتغل على PS5)':'')))];return m.length?m.join(' • '):'ضمن أكونت'};
+const okT=a=>!plat||(plat=='PS5'?['accounts5','accounts']:['modded','accounts']).includes(a.tab),onP=e=>!plat||e.av.some(okT),avs=e=>{const l=plat?e.av.filter(okT):e.av;return l.length?l:e.av},p45=a=>plat=='PS5'&&a.tab=='accounts'&&((window.__zai||{}).cfg||{}).p4in5!==false,lab=a=>p45(a)?'أكونتات PS5 · Data PS4':a.tabTitle,
+op=e=>{const l=avs(e).slice().sort((x,y)=>(plat=='PS5')*((y.tab=='accounts5')-(x.tab=='accounts5'))),a=l.find(x=>!x.combo)||l[0]||e.open;return p45(a)?{...a,tab:'accounts5',tabTitle:lab(a)}:a};
+const tabsOf=e=>{const m=[...new Set(avs(e).filter(a=>!a.combo).map(a=>lab(a)))];return m.length?m.join(' • '):'ضمن أكونت'};
 const wal=t=>`https://wa.me/2${C.phones[0]}?text=${encodeURIComponent(t)}`;
 const href=e=>`#${op(e).tab}/${encodeURIComponent(op(e).key)}`;
 const ecard=e=>`<div class="zrc"><a class="zro" href="${href(e)}" data-zo>${e.icon?`<img src="${encodeURI(e.icon)}" alt="">`:'<i>🎮</i>'}<div><b dir="auto">${E(e.title)}${e.isnew?' <u>جديد</u>':''}</b><small>${E(e.ar[0]||e.title)} · ${E(tabsOf(e))}</small></div></a>${avs(e).some(x=>!x.oos)?`<a class="zrq" target="_blank" rel="noopener" href="${wal('أهلًا، عايز أطلب: '+e.title+' ('+op(e).tabTitle+')')}">عايزها</a>`:'<small>نفذت</small>'}</div>`;
 const pcard=p=>`<div class="zrc"><div class="zro"><i>🔌</i><div><b dir="auto">${E(p.name)}</b><small>${E(p.cat)} · ${p.price?p.price+' ج':'اسأل عن السعر'}${p.ok?'':' · نفذت الكمية'}</small></div></div>${p.ok?`<a class="zrq" target="_blank" rel="noopener" href="${wal('أهلًا، عايز أطلب: '+p.name)}">عايزه</a>`:''}</div>`;
 const money=a=>a.price?a.price+' ج':'اسأل عن السعر';
-function found(e){const by={};e.av.forEach(a=>{(by[a.tabTitle]=by[a.tabTitle]||[]).push(a)});
+function found(e){const by={};avs(e).forEach(a=>{(by[lab(a)]=by[lab(a)]||[]).push(a)});
 const ls=Object.entries(by).map(([t,a])=>{const s=a.filter(x=>!x.combo);return `• ${t} — ${s.length?money(s[0])+(s[0].oos?' ⛔ نفذت الكمية حاليًا':''):'ضمن أكونت فيه أكتر من لعبة'}`});
 return `${pick(['أيوه عندنا','موجودة يا صاحبي ✅','لقيتها ✅'])} ${e.title}${e.ar[0]?' ('+e.ar[0]+')':''}\n${ls.join('\n')}${plat&&!onP(e)?`\n⛔ مش موجودة لـ${plat}، الموجود لجهاز تاني بس.`:''}`}
 function page(list,intro,extra,tg){last={list:div(list),off:0,intro,tags:tg};return more(intro,extra)}
@@ -148,7 +149,7 @@ last=null;if(/شبه|زي |مثل/.test(n))return{t:`${e.title} موجودة ع�
 const s3=simi(e,3);return{t:found(e)+(s3.length?'\nودي ألعاب شبهها:':''),feat:e,ents:s3}}
 const c=nq(q),fm=KB.fm.find(x=>x[0].split('|').some(a=>{const d=nq(a);return d.length>=4&&c.includes(d)}));
 if(fm){const l=rank(fm[1].split(' '));return page(l,`${fm[0].split('|')[0]} مش عندنا حاليًا يا صاحبي، بس دي أقرب حاجات ليها:`,{wa:q})}
-if(/اكونت|حسابات|معدل/.test(n)&&!/(ازاي|الفرق|بكام|سعر)/.test(n)){const w5=/ps ?5|بي اس 5/.test(n),w4=/ps ?4|بي اس 4/.test(n),ac=/اكونت|حسابات/.test(n),cn=x=>x.kind=='products'?C.products.length:x.kind=='modded'?C.games[x.id].length:x.kind=='originals'?C.originals.length:C.accts[x.id].length;
+if(/اكونت|حسابات|معدل/.test(n)&&!/(ازاي|الفرق|بكام|سعر)/.test(n)){const w5=/ps ?5|بي اس 5/.test(n)||(plat=='PS5'&&!/ps ?4|بي اس 4/.test(n)),w4=/ps ?4|بي اس 4/.test(n)||(plat=='PS4'&&!/ps ?5|بي اس 5/.test(n)),ac=/اكونت|حسابات/.test(n),cn=x=>x.kind=='products'?C.products.length:x.kind=='modded'?C.games[x.id].length:x.kind=='originals'?C.originals.length:C.accts[x.id].length;
 const tb=C.tabs.filter(x=>{const t=nz(x.title);return(!w5||t.includes('ps5'))&&(!w4||t.includes('ps4'))&&(ac?t.includes('اكونت'):t.includes('معدل'))});
 if(tb.length&&tb.length<=3)return{t:pick(['تمام يا صاحبي! دي الأقسام اللي تهمك 👇','أكيد، افتح القسم اللي يناسبك:']),nav:tb.map(x=>[`${x.title} (${cn(x)} ${x.kind=='products'?'منتج':'لعبة'})`,'#'+x.id])}}
 const fq=(KB.faq||[]).find(x=>new RegExp(x[0]).test(n));
