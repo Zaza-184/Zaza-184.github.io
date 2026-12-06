@@ -79,6 +79,10 @@
   },
   "topics": [],
   "faq": [],
-  "social": []
+  "social": [],
+  "ai": {
+   "on": true,
+   "url": "https://zaza-ai.zazabta3al3ab.workers.dev/"
+  }
  }
 }
