@@ -25,7 +25,7 @@ if(g.players&&!e.players)e.players=g.players;if(g.blurb&&!e.blurb)e.blurb=g.blur
 e.av.push({tab:tab.id,tabTitle:tab.title,key,price,combo,oos:!!oos});if(isNew(tab.id,key))e.isnew=true};
 for(const tab of C.tabs){if(tab.kind=='modded')for(const g of C.games[tab.id])add(g.title,tab,g._k||g.title,g.price||null,false,g,g.oos);
 else if(tab.kind=='originals')for(const g of C.originals)add(g.title,tab,g._k||g.title,(g.prices&&g.prices[0]&&g.prices[0][1])||null,false,g,g.oos);
-else if(tab.kind=='accounts')for(const a of C.accts[tab.id])for(const i of a.items)add(i.title,tab,a._k||a.name,a.items.length==1?a.price:null,a.items.length>1,i,a.oos)}
+else if(tab.kind=='accounts')for(const a of C.accts[tab.id])if(!a._p4)for(const i of a.items)add(i.title,tab,a._k||a.name,a.items.length==1?a.price:null,a.items.length>1,i,a.oos)}
 Ent=[...M.values()];Ent.forEach(e=>{e.open=e.av.find(a=>!a.combo)||e.av[0];e.newAv=e.av.filter(a=>isNew(a.tab,a.key))});
 Prod=(C.products||[]).map(p=>({name:p.name,price:p.price,cat:p.cat,ok:p.in_stock,img:p.img,key:p._k||p.name}))}
 const lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const r=[i];for(let j=1;j<=n;j++)r[j]=Math.min(p[j]+1,r[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=r}return p[n]};
