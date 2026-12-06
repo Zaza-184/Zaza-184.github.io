@@ -22,6 +22,20 @@
     "badges": [
      "مدبلج"
     ]
+   },
+   "BATMAN ARKHAM KNIGHT": {
+    "badges": [
+     "Data Ps4"
+    ],
+    "items": [
+     {
+      "title": "BATMAN ARKHAM KNIGHT",
+      "icon": "icons/BATMAN ARKHAM KNIGHT.webp",
+      "blurb": "ختام ثلاثية أركهام: باتمان والباتموبيل في جوثام.",
+      "video": "JeGAQXY2FzI",
+      "players": "لاعب واحد"
+     }
+    ]
    }
   },
   "accounts5": {},
