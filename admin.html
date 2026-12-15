@@ -72,8 +72,7 @@ async function start(){$('#lk').hidden=true;$('#lk').innerHTML='';$('#hd').hidde
     $('#dl').innerHTML=`<datalist id="gl">${(C.genres||[]).map(g=>`<option value="${E(g)}">`).join('')}</datalist><datalist id="cl">${[...new Set(C.products.map(p=>p.cat))].map(g=>`<option value="${E(g)}">`).join('')}</datalist>`}
   if(!dirty)await loadLive();$('#pub').disabled=!dirty;go(view)}
 /* ===== GitHub + تراجع + سجل ===== */
-async function put(p,content,msg){let sha;const g=await fetch(U(p)+'?ref='+V.branch,{headers:H()});if(g.ok)sha=(await g.json()).sha;
-  const r=await fetch(U(p),{method:'PUT',headers:H(),body:JSON.stringify({message:msg,content,branch:V.branch,sha})});if(!r.ok)throw Error((await r.json().catch(()=>({}))).message||r.status)}
+async function put(p,content,msg){for(let n=0;;n++){let sha;const g=await fetch(U(p)+'?ref='+V.branch+'&t='+Date.now()+'.'+n,{headers:H(),cache:'no-store'});if(g.ok)sha=(await g.json()).sha;   const r=await fetch(U(p),{method:'PUT',headers:H(),body:JSON.stringify({message:msg,content,branch:V.branch,sha})});if(r.ok)return;const j=await r.json().catch(()=>({}));if((r.status==409||r.status==422)&&n<3){await new Promise(z=>setTimeout(z,700*(n+1)));continue}throw Error(j.message||r.status)}}
 const snap=()=>JSON.stringify(L),dec=j=>JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));
 async function loadLive(){try{const g=await fetch(U('data/live.json')+'?ref='+V.branch+'&t='+Date.now(),{headers:H()});if(g.ok)L={...blank(),...dec(await g.json())}}catch(e){}L0=snap();hist=[L0];$('#un').hidden=true}
 function d(){dirty++;hist.push(snap());$('#dc').textContent=dirty;$('#pub').disabled=false;$('#un').hidden=false}
