@@ -8,7 +8,7 @@
 <title>ZAZA بتاع ألعاب | كتالوج</title>
 <meta name="theme-color" content="#030712">
 <link rel="icon" href="assets/logo.webp">
-<link rel="preload" href="assets/fonts/tajawal-arabic-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="preload" href="assets/logo-mark.webp" as="image" type="image/webp" fetchpriority="high"><link rel="preload" href="assets/fonts/tajawal-arabic-400.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="assets/fonts/fonts.css">
 <meta property="og:type" content="website"><meta property="og:title" content="ZAZA بتاع ألعاب"><meta property="og:description" content="كل ما تحتاجه في عالم البلايستيشن: ألعاب وأكونتات وملحقات"><meta property="og:image" content="https://zaza-184.github.io/assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://zaza-184.github.io/"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="assets/icon.png">
 <style>
 :root{--bg:#030712;--panel:#0a1224;--line:#15305c;--ps:#0070d1;--ps2:#33a6ff;--tx:#eaf2ff;--mu:#8aa3c7;--tri:#3bd1a8;--cir:#ff5a67;--crs:#4aa3ff;--sq:#ff7ad9}
@@ -449,9 +449,20 @@ body.srch .fab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 </style>
 <link rel="stylesheet" href="assets/neon.css"><script src="assets/guard.js"></script>
 <script>try{if(!sessionStorage.zi)document.documentElement.classList.add('intro')}catch(e){}</script>
+<style id="ldn">
+#ld .lw{display:flex;flex-direction:column;align-items:center;gap:26px}
+#ld .lm{position:relative;width:min(80vw,340px);aspect-ratio:640/390;animation:lin .9s cubic-bezier(.2,.8,.2,1) both}
+#ld .lm img{display:block;width:100%;height:100%;filter:drop-shadow(0 0 26px #3b6cff55)}
+#ld .lm::after{content:"";position:absolute;inset:0;-webkit-mask:url(assets/logo-mark.webp) center/100% 100% no-repeat;mask:url(assets/logo-mark.webp) center/100% 100% no-repeat;background:linear-gradient(105deg,transparent 38%,#ffffffb0 50%,transparent 62%) 100% 0/260% 100% no-repeat;animation:lsh 2.2s ease-in-out .4s infinite}
+#ld .lp{position:relative;direction:ltr;width:min(52vw,190px);height:4px;border-radius:99px;background:#ffffff14;overflow:hidden;animation:lin .7s ease .25s both}
+#ld .lp::before{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;border-radius:inherit;background:linear-gradient(90deg,transparent,#22d3ee,#a78bfa);animation:lbr 1.15s ease-in-out infinite}
+@keyframes lin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes lsh{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+@keyframes lbr{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+</style>
 </head>
 <body>
-<div id="ld" aria-hidden="true"><svg viewBox="0 0 340 130"><defs><linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe0ff"/><stop offset=".55" stop-color="#6fb4ff"/><stop offset="1" stop-color="#b57bff"/></linearGradient></defs><text class="lt" x="170" y="96" text-anchor="middle">ZAZA</text></svg></div><div id="sp"></div>
+<div id="ld" aria-hidden="true"><div class="lw"><div class="lm"><img src="assets/logo-mark.webp" alt="" decoding="sync" fetchpriority="high"></div><div class="lp"></div></div></div><div id="sp"></div>
 <header class="hero" id="hero"><div class="zq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><button type="button" id="gq" class="zqb" aria-label="بحث في كل الأقسام">دوّر بالعربي أو بالإنجليزي…</button></div><div id="gr"></div><div class="zs" id="zs"><div class="sk skh" data-sk aria-hidden="true"></div></div></header>
 <section class="home" id="home" aria-label="الأقسام" aria-busy="true"><div class="sk" data-sk aria-hidden="true"></div><div class="sk" data-sk aria-hidden="true"></div><div class="sk" data-sk aria-hidden="true"></div><div class="sk" data-sk aria-hidden="true"></div></section><section class="zh" id="nw"></section><section class="zh" id="gn"></section>
 <section class="q-screen" id="srch" hidden aria-label="البحث">
