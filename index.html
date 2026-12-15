@@ -798,8 +798,10 @@ $('#q').oninput=()=>draw(0);route();sync();
 });
 </script>
 <style>
-#hand{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;background:radial-gradient(700px 380px at 50% 30%,#0b2f66 0,transparent 70%),#030712;color:#eaf2ff;font:700 19px/1.5 Tajawal,system-ui,sans-serif;opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
-#hand.on{opacity:1;visibility:visible;transition:opacity .22s ease}
+#hand{position:fixed;inset:0;z-index:2147483000;box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px;border:0;border-radius:0;box-shadow:none;overflow:hidden;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;background:radial-gradient(700px 380px at 50% 30%,#0b2f66 0,transparent 70%),#030712;color:#eaf2ff;font:700 19px/1.5 Tajawal,system-ui,sans-serif;opacity:0;transition:opacity .22s ease;animation:none;outline:0}
+#hand[open]{display:flex;animation:none}
+#hand.on{opacity:1}
+#hand::backdrop{background:transparent;animation:none}
 #hand .lg{width:min(78vw,330px);height:auto;filter:drop-shadow(0 0 26px #2b6cff44);animation:hpulse 2.2s ease-in-out infinite}
 #hand .bar{position:relative;direction:ltr;width:min(54vw,210px);height:4px;border-radius:99px;background:#ffffff14;overflow:hidden}
 #hand .bar::before{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;border-radius:inherit;background:linear-gradient(90deg,transparent,var(--hc,#22d3ee),#22d3ee);animation:hbar 1.15s ease-in-out infinite}
@@ -816,12 +818,14 @@ $('#q').oninput=()=>draw(0);route();sync();
 if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))return;
 const RX=/(^|\.)(wa\.me|whatsapp\.com|facebook\.com|fb\.com|fb\.me|m\.me|messenger\.com|instagram\.com)$/i,
 K=[[/whatsapp|(^|\.)wa\.me$/i,'واتساب','#25d366'],[/facebook|fb\.|(^|\.)m\.me$|messenger/i,'فيسبوك','#4aa3ff'],[/instagram/i,'إنستجرام','#ff7ad9']];
-const o=document.createElement('div');o.id='hand';o.setAttribute('role','status');o.setAttribute('aria-live','polite');
+const o=document.createElement('dialog');o.id='hand';o.tabIndex=-1;o.setAttribute('aria-label','جاري فتح التطبيق');
 o.innerHTML='<img class="lg" src="assets/logo-mark.webp" alt="ZAZA" decoding="async"><div class="bar"></div><div><span id="hn"></span><small>لحظات وهتتحول للتطبيق</small></div><button type="button">رجوع للموقع</button>';
 document.body.appendChild(o);
-let t1,t2,t3;
-const hide=()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);o.classList.remove('on','late')};
-const show=k=>{hide();o.querySelector('#hn').textContent='بنفتحلك '+k[1]+'…';o.style.setProperty('--hc',k[2]);o.classList.add('on');t2=setTimeout(()=>o.classList.add('late'),2500);t1=setTimeout(hide,9000)};
+let t1,t2,t3,t4;
+const shut=()=>{if(o.open){try{o.close()}catch(_){o.removeAttribute('open')}}};
+const hide=()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);clearTimeout(t4);o.classList.remove('on','late');t4=setTimeout(()=>{if(!o.classList.contains('on'))shut()},240)};
+const show=k=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t4);o.classList.remove('late');o.querySelector('#hn').textContent='بنفتحلك '+k[1]+'…';o.style.setProperty('--hc',k[2]);if(!o.open){if(o.showModal)o.showModal();else o.setAttribute('open','')}try{o.focus({preventScroll:true})}catch(_){}void o.offsetWidth;o.classList.add('on');t2=setTimeout(()=>o.classList.add('late'),2500);t1=setTimeout(hide,9000)};
+o.addEventListener('cancel',e=>{e.preventDefault();hide()});
 document.addEventListener('click',e=>{
  if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
