@@ -23,3 +23,4 @@
 .skh{min-height:220px;margin:0 12px}
 @keyframes skl{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+a[href=""]{display:none!important}
