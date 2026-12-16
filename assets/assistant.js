@@ -20,7 +20,7 @@ Z.init=ctx=>{C=ctx.C;isNew=ctx.isNew;Z.ctx=ctx;build();Z.ents=()=>Ent;mount();re
 function kb(t){const l=t.toLowerCase(),ar=[],tg=new Set();for(const r of KB.t)if(r[0].length<=4?new RegExp('(^|[^a-z0-9])'+r[0].replace(/[^a-z0-9 ]/g,'')+'([^a-z0-9]|$)').test(l):l.includes(r[0])){r[1].split('|').forEach(a=>ar.push(a));r[2].split(' ').forEach(x=>tg.add(x))}return{ar,tg}}
 function build(){const M=new Map();
 const add=(t,tab,key,price,combo,g,oos)=>{const k=nq(t);let e=M.get(k);if(!e){const b=kb(t);e={title:t,ar:b.ar,tags:b.tg,icon:'',genres:new Set(),players:'',blurb:'',av:[],isnew:false};M.set(k,e)}
-if(!e.icon&&g.icon)e.icon=g.icon;(g.genres||[]).forEach(x=>{e.genres.add(x);(GEN[x]||'').split(' ').forEach(y=>y&&e.tags.add(y))});
+(g.aka||[]).forEach(x=>{x=String(x).trim();if(x&&!e.ar.includes(x))e.ar.push(x)});if(!e.icon&&g.icon)e.icon=g.icon;(g.genres||[]).forEach(x=>{e.genres.add(x);(GEN[x]||'').split(' ').forEach(y=>y&&e.tags.add(y))});
 if(g.players&&!e.players)e.players=g.players;if(g.blurb&&!e.blurb)e.blurb=g.blurb;if(FRI.test(g.players||''))e.tags.add('friends');if(ONL.test(g.players||''))e.tags.add('online');if(/لاعب واحد/.test(g.players||''))e.tags.add('single');
 e.av.push({tab:tab.id,tabTitle:tab.title,key,price,combo,oos:!!oos});if(isNew(tab.id,key))e.isnew=true};
 for(const tab of C.tabs){if(tab.kind=='modded')for(const g of C.games[tab.id])add(g.title,tab,g._k||g.title,g.price||null,false,g,g.oos);

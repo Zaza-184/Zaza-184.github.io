@@ -509,13 +509,13 @@ if(CF.about)C.about={...(C.about||{}),...CF.about};
 if(CF.hours&&CF.hours.text)C.about={...(C.about||{}),hours:CF.hours.text,hrs:CF.hours};
 C.tabs.forEach(t=>{const np=(CF.secprice||{})[t.id];if(np&&t.kind=='modded')C.games[t.id].forEach(g=>{if(g.price===t.price)g.price=np})});
 const ap=(t,g,kf,img)=>{const k=g._k=g._k||g[kf],e=(ED[t]||{})[k];if(VD[g.title])g.video=VD[g.title];
- if(e){for(const f of['price','blurb','genres','players','video','cat','badges','prices','items'])if(f in e)g[f]=e[f];if(e.img)g[img]=e.img;if(e.dn)g[kf]=e.dn;else if(e.items&&kf=='name')g.name=e.items.map(x=>x.title).join(' + ')}
+ if(e){for(const f of['price','blurb','genres','players','video','cat','badges','prices','items','aka'])if(f in e)g[f]=e[f];if(e.img)g[img]=e.img;if(e.dn)g[kf]=e.dn;else if(e.items&&kf=='name')g.name=e.items.map(x=>x.title).join(' + ')}
  g.oos=has(S,t,k)};
 const gn=g=>(g.genres||[]).forEach(x=>C.genres.includes(x)||C.genres.push(x));
-for(const g of L.added||[]){const nm=g.dn||g.title,it=g.items||[{title:g.title,icon:g.icon,blurb:g.blurb||'',video:g.video||'',players:g.players||''}],ac=C.accts[g.tab];
+for(const g of L.added||[]){const nm=g.dn||g.title,it=g.items||[{title:g.title,icon:g.icon,blurb:g.blurb||'',video:g.video||'',players:g.players||'',aka:g.aka||[]}],ac=C.accts[g.tab];
  if(ac){if(!ac.some(x=>(x._k||x.name)==g.title))ac.push({name:g.dn||(g.items?g.items.map(x=>x.title).join(' + '):g.title),_k:g.title,items:it,genres:g.genres||[],badges:g.badges||(g.both?['PS4 + PS5']:[]),price:g.price||null,platforms:g.both?['PS4','PS5']:[g.plat||'PS4']});continue}
- if(g.tab=='originals'){if(!C.originals.some(x=>(x._k||x.title)==g.title))C.originals.push({title:nm,_k:g.title,icon:g.icon,prices:(g.prices||[]).filter(p=>p[1]),badges:g.badges||[],blurb:g.blurb||'',genres:g.genres||[],video:g.video||'',players:g.players||''});gn(g);continue}
- const l=C.games[g.tab];if(l&&!l.some(x=>(x._k||x.title)==g.title)){l.push({title:nm,_k:g.title,icon:g.icon,ps2:false,badges:g.badges||[],price:g.price||null,genres:g.genres||[],blurb:g.blurb||'',video:g.video||'',players:g.players||''});gn(g)}}
+ if(g.tab=='originals'){if(!C.originals.some(x=>(x._k||x.title)==g.title))C.originals.push({title:nm,_k:g.title,icon:g.icon,prices:(g.prices||[]).filter(p=>p[1]),badges:g.badges||[],blurb:g.blurb||'',genres:g.genres||[],video:g.video||'',players:g.players||'',aka:g.aka||[]});gn(g);continue}
+ const l=C.games[g.tab];if(l&&!l.some(x=>(x._k||x.title)==g.title)){l.push({title:nm,_k:g.title,icon:g.icon,ps2:false,badges:g.badges||[],price:g.price||null,genres:g.genres||[],blurb:g.blurb||'',video:g.video||'',players:g.players||'',aka:g.aka||[]});gn(g)}}
 for(const p of L.padded||[])if(!C.products.some(x=>(x._k||x.name)==p.name))C.products.push({name:p.dn||p.name,_k:p.name,price:p.price||null,cat:p.cat||'ملحقات أخرى',in_stock:true,img:p.img||''});
 if(C.originals.length&&!C.tabs.some(t=>t.id=='originals')){const k=C.tabs.findIndex(t=>t.kind=='accounts');C.tabs.splice(k<0?C.tabs.length-1:k,0,{id:'originals',title:(C.orig||{}).title||'غير معدّل',symbol:'□',color:'--sq',kind:'originals'})}
 {const nk=x=>String(x||'').toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]/g,''),gm={};[...Object.values(C.games).flat(),...C.originals].forEach(g=>{const k=nk(g.title);if(k&&(g.genres||[]).length)gm[k]=g.genres});
