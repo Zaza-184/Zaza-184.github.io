@@ -840,5 +840,23 @@ addEventListener('pageshow',hide);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)hide()});
 })();
 </script>
+<style id="v20">
+/* v20: زرار المساعد أخف، كروت أخف، ألوان للمنصات، وتظبيط أزرار النوع */
+.zfab{font-size:0;gap:0;width:52px;height:52px;min-height:0;padding:0;justify-content:center;border-radius:50%}
+.zfab svg{width:24px;height:24px}
+.grid .card .shr{display:none}
+.pb[data-pf=ps4]{color:#7dd3fc;background:#0c4a6e66}
+.pb[data-pf=ps5]{color:#c4b5fd;background:#4c1d9566}
+.pb[data-pf="ملحقات"]{color:#fcd34d;background:#78350f66}
+.tico{flex:none;width:120px;display:grid;place-items:center;font-size:56px;line-height:1;filter:drop-shadow(0 0 16px #3b82f677)}
+.gg button{min-width:0}
+.gg b{white-space:nowrap}
+.gg small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gg button:last-child:nth-child(odd){grid-column:1/-1}
+</style>
+<script>
+(function(){const tag=()=>{document.querySelectorAll('.pb:not([data-pf])').forEach(e=>{e.dataset.pf=e.textContent.trim().toLowerCase()});document.querySelectorAll('.fan3').forEach(f=>{if(!f.children.length&&!f.textContent.trim()){f.classList.add('tico');f.setAttribute('aria-hidden','true');f.textContent='🎮'}})};
+new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});tag()})();
+</script>
 </body>
 </html>

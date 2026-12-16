@@ -36,9 +36,9 @@ const arsk=e=>e._ak||(e._ak=skel(tr(e.title)));
 function sc(e,q){const c=nq(q);if(c.length<2)return 0;const toks=nz(q).split(/\s+/).map(nq);const cs=skel(q),dg=nz(q).match(/\d+/g)||[];let b=0;
 for(const a of [e.title,...e.ar]){const d=nq(a);if(!d)continue;if(d==c){b=1;break}if(d.length>=3&&toks.includes(d))b=Math.max(b,.9);
 if(c.length>=3&&d.includes(c))b=Math.max(b,.9);else if(d.length>=4&&c.includes(d))b=Math.max(b,.88);else if(c.length>=4)b=Math.max(b,dice(d,c)*.95);
-const ds=skel(a);if(cs.length>=3&&ds==cs)b=Math.max(b,.85);else if(cs.length>=4&&ds.includes(cs))b=Math.max(b,.8);
+const ds=skel(a);if(cs.length>=3&&ds==cs&&(cs.length>=4||lev(d,c)<=2))b=Math.max(b,.85);else if(cs.length>=4&&ds.includes(cs))b=Math.max(b,.8);
 if(c.length>=6&&d.length>=6&&lev(d,c)<=(d.length>=10?2:1))b=Math.max(b,.85);
-for(const w of a.split(/\s+/)){const x=nq(w);if(c.length>=5&&x.length>=5&&lev(x,c)<=1)b=Math.max(b,.8);if(cs.length>=3&&x.length>=4&&skel(w)==cs)b=Math.max(b,.8)}}
+for(const w of a.split(/\s+/)){const x=nq(w);if(c.length>=5&&x.length>=5&&lev(x,c)<=1)b=Math.max(b,.8);if(cs.length>=3&&x.length>=4&&skel(w)==cs&&(cs.length>=4||lev(x,c)<=2))b=Math.max(b,.8)}}
 if(cs.length>=3&&/[\u0621-\u064a]/.test(c)){let ab;const as=arsk(e);if(as==cs)b=Math.max(b,.82);else if(cs.length>=4&&as.includes(cs))b=Math.max(b,.76);else if(cs.length>=5&&lev(as,cs)<=1)b=Math.max(b,.78);else if((ab=as.replace(/[0-9]/g,'')).length>=3&&(ab.length>=4?cs.includes(ab):q.split(/\s+/).some(w=>skel(w)==ab)))b=Math.max(b,.8);else if(as.startsWith(cs))b=Math.max(b,cs.length>=4?.8:.78)}
 if(b<1&&c.length>=3&&nq([...e.genres].join(' ')).includes(c))b=Math.max(b,.7);
 if(b>=.6&&dg.length&&dg.every(d=>nq(e.title).includes(d)))b=Math.min(1.05,b+.08);return b}
