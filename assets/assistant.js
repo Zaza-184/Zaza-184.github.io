@@ -88,7 +88,7 @@ function persona(n,q){
 for(const m of MOOD)if(new RegExp(m[0]).test(n)){const l=rank(m[1]);if(l.length)return page(l,m[2],null,m[1])}
 if(/مش لاقي حاجه|مش عاجبني حاجه|مفيش حاجه تعجبني|مش عارف اختار/.test(n))return{t:pick(['ولا يهمك يا صاحبي، نحدد ذوقك سوا 😄 بتحب إيه أكتر؟','طيب تعالى نظبطها: بتحب أكشن ولا ضحك ولا رعب؟ قولّي وأنا أطلعلك أحلى حاجة.']),chips:['أكشن 💥','رعب 👻','سباقات 🏎️','كورة ⚽','قصة قوية 🎬','ضحك مع صحابي 😂','هادية 🌿'],q:['لعبة أكشن','لعبة رعب','لعبة سباق','لعبة كورة','لعبة قصة قوية','لعبة مضحكة مع صحابي','لعبة هادية']};
 if(/نكته|فرفشني|اضحكني|هزار/.test(n))return{t:pick(JOKES)+'\nتحب نكمل بلعبة حلوة؟'};
-if(/(انت|انتا).*(بتلعب|لاعب)|بتلعب ايه|لعبتك المفضله|اكتر لعبه بتحبها/.test(n))return{t:'أنا مساعد ZAZA (ذكاء اصطناعي) فمش بمسك دراع 😄 بس عارف الألعاب كويس وبرشحلك زي صاحب بيفهم. إنت بتحب إيه؟'};
+if(/(انت|انتا).*(بتلعب|لاعب)|بتلعب ايه|لعبتك المفضله|اكتر لعبه بتحبها/.test(n))return{t:'أنا مساعد ZAZA'+aiTag()+' فمش بمسك دراع 😄 بس عارف الألعاب كويس وبرشحلك زي صاحب بيفهم. إنت بتحب إيه؟'};
 if(/(غبي|زفت|بتهبد|مش فاهم حاجه|مفيش فايده)/.test(n))return{t:'معلش يا صاحبي 🙏 قولّي تاني بطريقة تانية أو اكتب اسم اللعبة وأنا هركّز معاك.'};
 const bm=n.match(/(?:معايا|ميزانيتي|ميزانيه|في ايدي|عندي)\s*(\d{2,5})/);
 if(bm&&/جنيه|ج |ميزاني|فلوس|معايا/.test(n+' ')&&!/سن(ه|ين)/.test(n)){const pr=Object.values(C.games).flat().map(g=>g.price).filter(Boolean),mn=Math.min(...pr),b=+bm[1];
@@ -104,14 +104,19 @@ const PLRX=/(?:ps ?|بي ?اس ?|بلايستيشن ?|بلاي ?)([4٤5٥])/;
 function faqAns(n){const cf=(window.__zai||{}).cfg||{},AB=(C&&C.about)||{};
 if(/مواعيد|ساعات|بتفتحوا|بتقفلوا|فاتحين|فاتح|مفتوح|مقفول|قافلين|شغالين/.test(n)&&AB.hours){const hf=(window.__zai||{}).hours,hi=(()=>{try{return hf&&hf()}catch(e){return null}})(),st=hi?(hi.open?'فاتحين دلوقتي ✅':'مقفولين دلوقتي 😴')+(hi.note?' ('+String(hi.note).replace(/<[^>]+>/g,'')+')':'')+'\n':'';return{t:st+'مواعيد الشغل: '+AB.hours+' 🕒',ai:1,faq:1}}
 if(/عنوان|فين مكانكم|فين المحل|فرعكم|مكانكم/.test(n)&&AB.address)return{t:'عنواننا: '+AB.address+' 📍',ai:1,faq:1};
-let best=null,bs=0;(cf.faq||[]).forEach(f=>{const a=nz(f.q).split(/\s+/).filter(w=>w.length>2),b=n.split(/\s+/),h=a.filter(w=>b.some(x=>x.includes(w)||w.includes(x))).length,s=a.length?h/a.length:0;if(s>bs){bs=s;best=f}});
-return best&&bs>=.6?{t:best.a,ai:1,faq:1}:null}
+const FSW=new Set(['ازاي','ايه','اي','في','فيه','هل','ممكن','ينفع','عندكم','عندك','انتو','انتوا','انت','عايز','عاوز','عايزه','بكام','كام','امتي','فين','مين','ليه','يعني','طيب','لو','من','علي','على','عن','ده','دي','دا','هو','هي','بيكون','بتكون','يكون','بيتم','تم','لا','ايوه','يا','كده','كدا','اللي','الي','مع','او','انا','احنا','بتاعكم','بتاعتكم','لازم','اد','قد','بقي','بقى']);
+const stm=w=>{w=w.replace(/^(وال|بال|كال|فال|ال|لل)/,'');if(w.length>3)w=w.replace(/^[وبلفك]/,'');if(w.length>3)w=w.replace(/^ا/,'');return w.replace(/[وي]/g,'').replace(/(.)\1+/g,'$1')};
+const ftk=s=>[...new Set(nz(s).replace(/[^\u0621-\u064aa-z0-9\s]/g,' ').split(/\s+/).filter(w=>w.length>=2&&!FSW.has(w)).map(stm).filter(w=>w.length>=2))];
+const fmt=(a,b)=>{if(a==b)return true;const s=a.length<=b.length?a:b,l=s===a?b:a;return(s.length>=3&&l.startsWith(s))||(a.length>=5&&b.length>=5&&a.slice(0,5)==b.slice(0,5))};
+let best=null,bs=0;const ct=ftk(n);
+(cf.faq||[]).forEach(f=>{const ft=ftk(f.q);if(!ft.length)return;const m=ft.filter(w=>ct.some(x=>fmt(w,x))).length;if(m<1||(ft.length>2&&m/ft.length<.5))return;const s=m/ft.length+m*.01;if(s>bs){bs=s;best=f}});
+return best?{t:best.a,ai:1,faq:1}:null}
 function local(q){q=String(q).replace(/[؟?!]+/g,' ');const n=nz(q).trim(),m=n.match(PLRX);
 if(m){const p='PS'+('٤4'.includes(m[1])?'4':'5');plat=p;try{localStorage.setItem('zaza_plat',p)}catch(e){}
 if(n.replace(PLRX,'').replace(/[^\u0600-\u06FFa-z0-9]/g,'').length<2){const pq=pend;pend='';if(pq)return local0(pq);return{t:`تمام 👌 هرشّحلك ألعاب ${p} بس. تحب تلعب إيه؟`,chips:['أكشن','سباقات','مع صحابي','للبنات'],q:['لعبة أكشن','لعبة سباقات','لعبة مع صحابي','ألعاب بنات'],plq:1}}}
 if(/(غير|بدل|اي) (الجهاز|المنصه)|الاتنين|ال ?جهازين/.test(n)){plat='';try{localStorage.removeItem('zaza_plat')}catch(e){}}
 const fa=faqAns(n);if(fa)return fa;
-if(/ضمان|استرجاع|ترجيع|تبديل|استبدال|توصيل|شحن|تقسيط|دفع|فودافون|انستا|جهازين|اكتر من جهاز|حساب مشترك/.test(n))return{t:'ده بنأكده معاك مباشرة على واتساب عشان الرد يبقى دقيق 👇',wa:q};
+if(/ضمان|استرجاع|ترجيع|تبديل|استبدال|توصيل|شحن|تقسيط|دفع|فودافون|انستا|جهازين|اكتر من جهاز|حساب مشترك|بتوصل|توصلوا|توصلو|المحافظات|محافظه/.test(n))return{t:'ده بنأكده معاك مباشرة على واتساب عشان الرد يبقى دقيق 👇',wa:q};
 if(!plat&&!/جديد|شاحن|دراع|وصل|كابل|حامل|جراب|ستاند|سكن|سعر|بكام|ازاي|مواعيد|عنوان/.test(n)){const tg=Object.keys(SYN).filter(k=>new RegExp(SYN[k]).test(n)),f=find(q)[0];
 if((tg.length||/رشح|عايز لعبه|عايز العاب|العاب|ألعاب/.test(n))&&!(f&&f[1]>=.8)&&!/\d{2,5}/.test(n)){pend=q;return{t:'بتلعب على إيه؟ عشان أرشحلك ألعاب تشتغل عندك بالظبط 🎮',chips:['PS4','PS5'],q:['PS4','PS5'],plq:1}}}
 pend='';const res=local0(q);
@@ -190,5 +195,6 @@ const bub=(h,me)=>{const d=document.createElement('div');d.className='zbb'+(me?'
 async function ask(q){q=String(q).trim();if(!q)return;bub(E(q),1);const t=bub('<i class="zty"><u></u><u></u><u></u></i>'),r=await brain(q);mem(r);if(!RM&&!r.ai)await sleep(450);
 const x=(r.chips||[]).map((c,i)=>`<button class="zch" data-q="${E((r.q||[])[i]||c)}">${E(c)}</button>`).join('');
 t.innerHTML=E(r.t||'').replace(/\n/g,'<br>')+(r.feat?fcard(r.feat):'')+(r.t2&&(r.ents||[]).length?`<div style='margin:10px 2px 4px;opacity:.85'>${E(r.t2)}</div>`:'')+(r.ents||[]).map(ecard).join('')+(r.prods||[]).map(pcard).join('')+(x?`<div class="zcs">${x}</div>`:'')+(r.nav||[]).map(l=>`<a class="zrq zw2" data-zo href="${E(l[1])}">${E(l[0])}</a>`).join('')+(r.links||[]).map(l=>`<a class="zrq zw2" target="_blank" rel="noopener" href="${E(l[1])}">${E(l[0])}</a>`).join('')+(r.wa?`<a class="zrq zw2" target="_blank" rel="noopener" href="${wal('أهلًا، عايز أسأل عن: '+r.wa)}">كلّمنا على واتساب</a>`:'');$('#zml').scrollTop=1e6}
-function open(q){if(!ready)return;D.showModal();if(!$('#zml').children.length)bub('أهلًا يا صاحبي 👋 أنا مساعد ZAZA، ذكاء اصطناعي بيحب الألعاب زيك. احكيلي بتحب تلعب إيه، أو اسأل عن أي لعبة أو ملحق، أو حتى قولّي مزاجك إيه النهاردة 😄');if(q)ask(q)}
+function aiTag(){return((window.__zai||{}).url||Z.url)?' (ذكاء اصطناعي)':''}
+function open(q){if(!ready)return;D.showModal();if(!$('#zml').children.length)bub('أهلًا يا صاحبي 👋 أنا مساعد ZAZA'+aiTag()+' بيحب الألعاب زيك. احكيلي بتحب تلعب إيه، أو اسأل عن أي لعبة أو ملحق، أو حتى قولّي مزاجك إيه النهاردة 😄');if(q)ask(q)}
 })();
