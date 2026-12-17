@@ -102,7 +102,7 @@ if(/رايك في|رايك ب|ايه رايك|تنصحني ب|تنصح ب|تست
 return null}
 const PLRX=/(?:ps ?|بي ?اس ?|بلايستيشن ?|بلاي ?)([4٤5٥])/;
 function faqAns(n){const cf=(window.__zai||{}).cfg||{},AB=(C&&C.about)||{};
-if(/مواعيد|ساعات|بتفتحوا|بتقفلوا|فاتحين|مفتوح/.test(n)&&AB.hours)return{t:'مواعيد الشغل: '+AB.hours+' 🕒',ai:1,faq:1};
+if(/مواعيد|ساعات|بتفتحوا|بتقفلوا|فاتحين|فاتح|مفتوح|مقفول|قافلين|شغالين/.test(n)&&AB.hours){const hf=(window.__zai||{}).hours,hi=(()=>{try{return hf&&hf()}catch(e){return null}})(),st=hi?(hi.open?'فاتحين دلوقتي ✅':'مقفولين دلوقتي 😴')+(hi.note?' ('+String(hi.note).replace(/<[^>]+>/g,'')+')':'')+'\n':'';return{t:st+'مواعيد الشغل: '+AB.hours+' 🕒',ai:1,faq:1}}
 if(/عنوان|فين مكانكم|فين المحل|فرعكم|مكانكم/.test(n)&&AB.address)return{t:'عنواننا: '+AB.address+' 📍',ai:1,faq:1};
 let best=null,bs=0;(cf.faq||[]).forEach(f=>{const a=nz(f.q).split(/\s+/).filter(w=>w.length>2),b=n.split(/\s+/),h=a.filter(w=>b.some(x=>x.includes(w)||w.includes(x))).length,s=a.length?h/a.length:0;if(s>bs){bs=s;best=f}});
 return best&&bs>=.6?{t:best.a,ai:1,faq:1}:null}
@@ -139,14 +139,14 @@ if(!use.length){const ws2=n.replace(/[^\u0621-\u064aa-z0-9\s]/g,' ').split(/\s+/
 if(!use.length){const m={};Prod.forEach(p=>m[p.cat]=(m[p.cat]||0)+1);return{t:'عندنا ملحقات كتير، تحب أنهي نوع؟',chips:Object.entries(m).map(([c,k])=>`${c} (${k})`),q:Object.keys(m)}}
 let l=Prod.filter(p=>use.includes(p.cat));const tk=n.match(/ps[45]|xbox|x-box|اوريجنال|كوبي|hdmi|برو|slim|بطاريه|بطاريتين|دراع/g)||[];
 if(tk.length){const a=l.filter(p=>tk.every(t=>nz(p.name).includes(t))),b=l.filter(p=>tk.some(t=>nz(p.name).includes(t)));l=a.length?a:b.length?b:l}
-l=[...l].sort((a,b)=>!!b.ok-!!a.ok);const pr=l.map(p=>p.price).filter(Boolean),r=pr.length?` (من ${Math.min(...pr)} لـ ${Math.max(...pr)} ج)`:'';
-return l.length?{t:`عندنا ${l.length} من ${use.join(' و')}${r}:`,prods:l.slice(0,8)}:{t:'مش لاقي النوع ده بالظبط، تحب تسأل على واتساب؟',wa:q}}
+l=[...l].sort((a,b)=>!!b.ok-!!a.ok);const pr=l.map(p=>p.price).filter(Boolean),r=pr.length?(Math.min(...pr)==Math.max(...pr)?` (${pr[0]} ج)`:` (من ${Math.min(...pr)} لـ ${Math.max(...pr)} ج)`):'';
+return l.length?{t:l.length==1?`عندنا واحد بس من ${use.join(' و')}${r}:`:`عندنا ${l.length} من ${use.join(' و')}${r}:`,prods:l.slice(0,8)}:{t:'مش لاقي النوع ده بالظبط، تحب تسأل على واتساب؟',wa:q}}
 const f=find(q);
 if(f.length&&f[0][1]>=.8){let top=f.filter(s=>s[1]>=f[0][1]-.001).map(s=>s[0]),e=top[0];const dg=nz(q).match(/\d+/g)||[];
 if(top.length>1&&dg.length){const nr=top.filter(x=>dg.every(d=>nq(x.title).includes(d)));if(nr.length){top=nr;e=top[0]}else return page(top,`مفيش إصدار ${dg.join(' ')} بالظبط يا صاحبي، بس دي اللي عندنا من السلسلة دي:`)}
 if(top.length>1)return page(top,`${e.ar[0]||e.title} عندنا منها ${top.length} إصدارات ✅ اختار اللي يعجبك يا صاحبي:`);
-last=null;if(/شبه|زي |مثل/.test(n))return{t:`${e.title} موجودة عندنا ✅ ولو بتدور على حاجة شبهها جرّب دي:`,feat:e,ents:simi(e,4)};
-const s3=simi(e,3);return{t:found(e)+(s3.length?'\nودي ألعاب شبهها:':''),feat:e,ents:s3}}
+last=null;if(/شبه|زي |مثل/.test(n))return{t:`${e.title} موجودة عندنا ✅`,feat:e,t2:'ولو بتدور على حاجة شبهها جرّب دي:',ents:simi(e,4)};
+const s3=simi(e,3);return{t:found(e),feat:e,t2:s3.length?'ودي ألعاب شبهها:':'',ents:s3}}
 const c=nq(q),fm=KB.fm.find(x=>x[0].split('|').some(a=>{const d=nq(a);return d.length>=4&&c.includes(d)}));
 if(fm){const l=rank(fm[1].split(' '));return page(l,`${fm[0].split('|')[0]} مش عندنا حاليًا يا صاحبي، بس دي أقرب حاجات ليها:`,{wa:q})}
 if(/اكونت|حسابات|معدل/.test(n)&&!/(ازاي|الفرق|بكام|سعر)/.test(n)){const w5=/ps ?5|بي اس 5/.test(n)||(plat=='PS5'&&!/ps ?4|بي اس 4/.test(n)),w4=/ps ?4|بي اس 4/.test(n)||(plat=='PS4'&&!/ps ?5|بي اس 5/.test(n)),ac=/اكونت|حسابات/.test(n),cn=x=>x.kind=='products'?C.products.length:x.kind=='modded'?C.games[x.id].length:x.kind=='originals'?C.originals.length:C.accts[x.id].length;
@@ -154,7 +154,8 @@ const tb=C.tabs.filter(x=>{const t=nz(x.title);return(!w5||t.includes('ps5'))&&(
 if(tb.length&&tb.length<=3)return{t:pick(['تمام يا صاحبي! دي الأقسام اللي تهمك 👇','أكيد، افتح القسم اللي يناسبك:']),nav:tb.map(x=>[`${x.title} (${cn(x)} ${x.kind=='products'?'منتج':'لعبة'})`,'#'+x.id])}}
 const fq=(KB.faq||[]).find(x=>new RegExp(x[0]).test(n));
 if(fq){if(fq[1]=='SECTIONS')return{t:'الأقسام عندنا:\n'+C.tabs.map(x=>`• ${x.title} — ${(KB.caps||{})[x.id]||''}`).join('\n')+'\nولأي تفاصيل أكتر كلّمنا على واتساب 👇',wa:q};return{t:fq[1],wa:fq[2]?q:undefined}}
-if(/رقم|ارقام|واتساب|تليفون|موبايل|اتصل|تواصل|كلمكم/.test(n)){const ph=C.phones||[];return ph.length?{t:'أرقامنا:\n'+ph.map(p=>`• ${(C.pnames||{})[p]||'واتساب'}: ${p}`).join('\n'),wa:q,links:fbl('صفحتنا على فيسبوك')}:{t:'لسه مفيش رقم تواصل متسجّل هنا.',links:fbl('صفحتنا على فيسبوك')}}
+if(/رقم|ارقام|واتساب|تليفون|موبايل|اتصل|تواصل|كلمكم|كلمني|كلموني|اكلمكم|اكلم حد|عايز اكلم|عاوز اكلم|اتكلم مع/.test(n)){const ph=C.phones||[];return ph.length?{t:'أرقامنا:\n'+ph.map(p=>`• ${(C.pnames||{})[p]||'واتساب'}: ${p}`).join('\n'),wa:q,links:fbl('صفحتنا على فيسبوك')}:{t:'لسه مفيش رقم تواصل متسجّل هنا.',links:fbl('صفحتنا على فيسبوك')}}
+if(/اشتكي|اشتكى|شكوي|شكوى|شكاوي|اقتراح|مشكله|مش شغال|بايظ|متاخر|زعلان/.test(n))return{t:'آسفين على أي إزعاج يا صاحبي 🙏 ابعتلنا التفاصيل على واتساب ونحلها معاك بسرعة 👇',wa:q};
 if(/فيس|فيسبوك|صفحتكم|بيدج/.test(n))return fbu()?{t:'دي صفحتنا على فيسبوك 👇',links:fbl('صفحة ZAZA على فيسبوك')}:{t:'لسه مفيش لينك صفحة متسجّل هنا، كلّمنا على واتساب 👇',wa:q};
 if(/كام لعبه|عدد الالعاب|عندكم كام|عندكم اد ايه/.test(n))return{t:'عندنا دلوقتي:\n'+C.tabs.map(x=>`• ${x.title}: ${x.kind=='products'?C.products.length:x.kind=='modded'?C.games[x.id].length:x.kind=='originals'?C.originals.length:C.accts[x.id].length} ${x.kind=='products'?'منتج':'لعبة'}`).join('\n')};
 if(/اسعار|الاسعار|بكام|سعر|كام/.test(n)){const rg=l=>{const v=l.filter(Boolean);return v.length?(Math.min(...v)==Math.max(...v)?Math.min(...v)+' ج':`من ${Math.min(...v)} لـ ${Math.max(...v)} ج`):'اسأل عن السعر'};
@@ -164,6 +165,8 @@ if(tags.length){const l=rank(tags,null,neg);if(l.length){const d0=div(l)[0];retu
 const ws=n.split(/\s+/).filter(w=>w.length>=4);
 if(ws.length){const l=Ent.map(e=>[e,ws.filter(w=>nz(e.blurb).includes(w)).length]).filter(s=>s[1]>=2).sort((a,b)=>b[1]-a[1]).map(s=>s[0]);if(l.length)return page(l,'ممكن تعجبك دي:')}
 const un=n.match(/(?:لعبه|العاب)\s+فيها\s+(\S+)/);if(un)return{t:`ملقيتش لعبة فيها ${un[1]} في الكتالوج 🤔 قولّي بتحب إيه وأدوّرلك على حاجة قريبة، أو اسأل الفريق على واتساب.`,chips:['أكشن 💥','رعب 👻','سباقات 🏎️','كورة ⚽','قصة قوية 🎬','ضحك مع صحابي 😂','هادية 🌿'],q:['لعبة أكشن','لعبة رعب','لعبة سباق','لعبة كورة','لعبة قصة قوية','لعبة مضحكة مع صحابي','لعبة هادية'],wa:q};
+{const cl=n.replace(/(^| )(عندكم|عندك|فيه|في|ممكن|هل|عايز|عاوز|عايزه|محتاج|دورلي|لعبه|العاب|اللعبه|اكونت|الاكونت|معاكم|لو)(?= |$)/g,' ').replace(/\s+/g,' ').trim(),tk=cl.split(' ').filter(w=>w.length>1);
+if(tk.length&&tk.length<=4&&cl.length>=3&&cl.length<=30&&!/[؟?]/.test(q)&&!/^(شكرا|شكرن|تمام|ماشي|اوك|اوكي|اه|ايوه|ايوة|لا|طيب|حلو|حاضر|باي|سلام|مع السلامه|هاي|ازيك|اهلا|مرحبا|مين|ايه|ليه|ازاي|فين|امتي|انت|اسمك|نكته|هزار|ممتاز|جميل|حلوه|عظيم|يسلمو|تسلم|الله|صباح|مساء)/.test(cl))return{t:`مش لاقي «${cl}» في الكتالوج دلوقتي 🤔 ممكن تكتبها بشكل تاني، أو اسأل الفريق على واتساب ولو هتتوفر هنقولك 👇`,chips:['أكشن 💥','رعب 👻','سباقات 🏎️','كورة ⚽','قصة قوية 🎬'],q:['لعبة أكشن','لعبة رعب','لعبة سباق','لعبة كورة','لعبة قصة قوية'],wa:cl}}
 return{t:'مش فاهمك أوي يا صاحبي 😅 قولّي بتحب إيه، أو اكتب اسم لعبة بأي شكل (عربي أو إنجليزي) وأنا أدوّر عليها.',chips:['أكشن 💥','رعب 👻','سباقات 🏎️','كورة ⚽','قصة قوية 🎬','ضحك مع صحابي 😂','هادية 🌿'],q:['لعبة أكشن','لعبة رعب','لعبة سباق','لعبة كورة','لعبة قصة قوية','لعبة مضحكة مع صحابي','لعبة هادية'],wa:q}}
 const AIW=/[؟?]|ينفع|هل |ليه|لماذا|ضمان|فرق|اختلاف|مناسب|احسن|أحسن|يشتغل|هيشتغل|جهازين|الأنسب|انسب/,hist=[],zc=()=>window.__zai||{},weak=r=>/^(مش فاهمك|ده بنأكده معاك)/.test((r&&r.t)||'');
 async function askAI(q){const zu=zc().url||Z.url;if(!zu)return null;const cf=zc().cfg||{},AB=(C&&C.about)||{};
@@ -186,6 +189,6 @@ $('#zaq').addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing){ask(
 const bub=(h,me)=>{const d=document.createElement('div');d.className='zbb'+(me?' me':'');d.innerHTML=h;$('#zml').append(d);$('#zml').scrollTop=1e6;return d};
 async function ask(q){q=String(q).trim();if(!q)return;bub(E(q),1);const t=bub('<i class="zty"><u></u><u></u><u></u></i>'),r=await brain(q);mem(r);if(!RM&&!r.ai)await sleep(450);
 const x=(r.chips||[]).map((c,i)=>`<button class="zch" data-q="${E((r.q||[])[i]||c)}">${E(c)}</button>`).join('');
-t.innerHTML=E(r.t||'').replace(/\n/g,'<br>')+(r.feat?fcard(r.feat):'')+(r.ents||[]).map(ecard).join('')+(r.prods||[]).map(pcard).join('')+(x?`<div class="zcs">${x}</div>`:'')+(r.nav||[]).map(l=>`<a class="zrq zw2" data-zo href="${E(l[1])}">${E(l[0])}</a>`).join('')+(r.links||[]).map(l=>`<a class="zrq zw2" target="_blank" rel="noopener" href="${E(l[1])}">${E(l[0])}</a>`).join('')+(r.wa?`<a class="zrq zw2" target="_blank" rel="noopener" href="${wal('أهلًا، عايز أسأل عن: '+r.wa)}">كلّمنا على واتساب</a>`:'');$('#zml').scrollTop=1e6}
+t.innerHTML=E(r.t||'').replace(/\n/g,'<br>')+(r.feat?fcard(r.feat):'')+(r.t2&&(r.ents||[]).length?`<div style='margin:10px 2px 4px;opacity:.85'>${E(r.t2)}</div>`:'')+(r.ents||[]).map(ecard).join('')+(r.prods||[]).map(pcard).join('')+(x?`<div class="zcs">${x}</div>`:'')+(r.nav||[]).map(l=>`<a class="zrq zw2" data-zo href="${E(l[1])}">${E(l[0])}</a>`).join('')+(r.links||[]).map(l=>`<a class="zrq zw2" target="_blank" rel="noopener" href="${E(l[1])}">${E(l[0])}</a>`).join('')+(r.wa?`<a class="zrq zw2" target="_blank" rel="noopener" href="${wal('أهلًا، عايز أسأل عن: '+r.wa)}">كلّمنا على واتساب</a>`:'');$('#zml').scrollTop=1e6}
 function open(q){if(!ready)return;D.showModal();if(!$('#zml').children.length)bub('أهلًا يا صاحبي 👋 أنا مساعد ZAZA، ذكاء اصطناعي بيحب الألعاب زيك. احكيلي بتحب تلعب إيه، أو اسأل عن أي لعبة أو ملحق، أو حتى قولّي مزاجك إيه النهاردة 😄');if(q)ask(q)}
 })();
