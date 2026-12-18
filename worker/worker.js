@@ -2,7 +2,9 @@
    اللي ممنوع عليه: يخترع سعر أو ضمان أو دفع أو مواعيد. لو الرد مخالف، بنرفضه والموقع بيرجع للمساعد العادي. */
 const ORIGINS = ['https://zaza-184.github.io'];      // لو عندك دومين خاص ضيفه هنا
 const MODEL = '@cf/google/gemma-4-26b-a4b-it';
-const GROUND = ['ضمان','استرجاع','توصيل','شحن','فودافون','انستا','دفع','مواعيد','ساعات','عنوان','فرع','تقسيط','خصم','عرض'];
+const GROUND = ['ضمان','استرجاع','ترجيع','توصيل','شحن','فودافون','انستا','دفع','مواعيد','ساعات العمل','ساعات الشغل','عنوان','فروع','فرعنا','تقسيط','خصم','عروض','تخفيض'];
+const AR = '\\u0621-\\u064a';
+const mention = (txt, w) => new RegExp('(^|[^' + AR + '])(ال|وال|بال|لل|و|ب|ل|ف)?' + w).test(txt);
 const SYS = `أنت "مساعد ZAZA" في متجر ألعاب بلايستيشن مصري. بتتكلم بالعامية المصرية بأسلوب ودود ومختصر (جملتين أو تلاتة).
 القواعد:
 1) اختار الألعاب من قايمة المرشحين (cands) بس وارجع أرقامها (i) في picks. ممنوع تقول إن عندنا لعبة مش في القايمة.
@@ -13,6 +15,7 @@ const SYS = `أنت "مساعد ZAZA" في متجر ألعاب بلايستيش�
 const J = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', ...h } });
 export default {
   async fetch(req, env) {
+    if (req.method === 'GET' && new URL(req.url).pathname === '/health') return J({ ok: true, ai_binding: !!(env && env.AI), model: MODEL }, 200, { 'Access-Control-Allow-Origin': '*' });
     const origin = req.headers.get('Origin') || '';
     const ok = ORIGINS.includes(origin) || (env.DEV === '1' && origin.startsWith('http://localhost'));
     const cors = { 'Access-Control-Allow-Origin': ok ? origin : 'null', 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
@@ -29,7 +32,7 @@ export default {
     const factsStr = JSON.stringify(facts);
     let out;
     try {
-      const r = await env.AI.run(MODEL, { messages: [{ role: 'system', content: SYS }, { role: 'user', content: JSON.stringify({ q, plat, hist, cands, facts }) }], max_completion_tokens: 700, temperature: 0.3 });
+      const r = await env.AI.run(MODEL, { messages: [{ role: 'system', content: SYS }, { role: 'user', content: JSON.stringify({ q, plat, hist, cands, facts }) }], max_completion_tokens: 600, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } });
       out = (r && (r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content)) || (r && (r.response || (r.result && r.result.response))) || '';
     } catch { return J({ error: 'ai_unavailable' }, 503, cors); }
     let j;
@@ -40,9 +43,12 @@ export default {
     let chk = reply;
     cands.forEach(c => { if (c.t) chk = chk.split(c.t).join(' '); if (c.ar) chk = chk.split(c.ar).join(' '); });
     chk = chk.replace(/ps ?[45]/gi, ' ').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    if (/\d{2,}/.test(chk)) return J({ error: 'ungrounded' }, 422, cors);
+    const known = new Set((cands.map(c => c.t + ' ' + c.ar).join(' ') + ' ' + factsStr).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/\d{2,}/g) || []);
+    if ((chk.match(/\d{2,}/g) || []).some(n => !known.has(n))) return J({ error: 'ungrounded' }, 422, cors);
     // حراسة 2: كلام عن ضمان/دفع/مواعيد... لازم يكون مكتوب في معلومات المتجر
-    if (GROUND.some(w => reply.includes(w) && !factsStr.includes(w))) return J({ error: 'ungrounded' }, 422, cors);
+    const A = facts.about || {};
+    const backed = w => factsStr.includes(w) || (/^(عنوان|فروع|فرعنا)$/.test(w) && A.address) || (/^(مواعيد|ساعات العمل|ساعات الشغل)$/.test(w) && A.hours);
+    if (GROUND.some(w => mention(reply, w) && !backed(w))) return J({ error: 'ungrounded' }, 422, cors);
     const picks = [...new Set((Array.isArray(j.picks) ? j.picks : []).map(Number))].filter(i => Number.isInteger(i) && cands[i] && cands[i].on && cands[i].ok).slice(0, 4);
     return J({ reply, picks, need_wa: !!j.need_wa }, 200, cors);
   }
