@@ -114,7 +114,12 @@
    "text": "Created by Seif Alden"
   },
   "topics": [],
-  "faq": [],
+  "faq": [
+   {
+    "q": "طرق الدفع",
+    "a": "نقدي\nفودافون كاش \nانستا باي"
+   }
+  ],
   "social": [],
   "ai": {
    "on": true,
