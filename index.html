@@ -543,7 +543,7 @@ const R={},save=()=>{try{localStorage.setItem('zaza_cart',JSON.stringify(cart))}
 const line=x=>x.name+(x.label?' ('+x.label+')':'');
 const szOf=g=>+g.size||(g.items||[]).reduce((s,i)=>s+(+i.size||0),0)||0,szTxt=n=>(Math.round(n*10)/10)+' GB',szChip=g=>{const n=szOf(g);return n?`<small class="szc">💾 ${szTxt(n)}</small>`:''};
 /* ===== حاسبة المساحة ===== */
-const STO_DEF=[{n:'PS4 — 500GB',u:408,r:30},{n:'PS4 — 1TB',u:861,r:70},{n:'PS4 — 2TB',u:1793,r:100},{n:'PS5 — 825GB',u:667,r:30},{n:'PS5 — 1TB',u:842,r:70},{n:'PS5 — 2TB',u:1774,r:100}];
+const STO_DEF=[{n:'PS4 — 500GB',u:408,r:30},{n:'PS4 — 625GB',u:525,r:40},{n:'PS4 — 1TB',u:861,r:70},{n:'PS4 — 2TB',u:1793,r:100},{n:'PS5 — 825GB',u:667,r:30},{n:'PS5 — 1TB',u:842,r:70},{n:'PS5 — 2TB',u:1774,r:100}];
 const stoDevs=()=>{try{const s=window.__zai&&window.__zai.cfg&&window.__zai.cfg.storage;return s&&s.length?s:STO_DEF}catch(e){return STO_DEF}},
 stoGet=()=>{try{return JSON.parse(localStorage.getItem('zaza_sto')||'{}')||{}}catch(e){return{}}},
 stoSet=v=>{try{localStorage.setItem('zaza_sto',JSON.stringify(v))}catch(e){}},
