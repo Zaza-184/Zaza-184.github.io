@@ -493,7 +493,7 @@ body.srch .fab{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
 <dialog id="dd" aria-label="تفاصيل اللعبة"></dialog><dialog id="ai" aria-label="مساعد ZAZA"></dialog><dialog id="ct" aria-label="تواصل معانا"></dialog><div class="ts" id="ts" role="status" hidden></div>
 <footer>ZAZA بتاع ألعاب</footer>
 <button class="up" id="up" type="button" aria-label="لفوق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><button class="zfab" data-z="a"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>اسأل ZAZA</button>
-<nav class="zb" aria-label="التنقل"><button data-z="h"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>الرئيسية</button><button data-z="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>بحث</button><button data-z="c"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>اتصل بنا</button></nav>
+<nav class="zb" aria-label="التنقل"><button data-z="h"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>الرئيسية</button><button data-z="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>بحث</button><button data-z="me"><svg viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 4.6 7c-1 2.6-3.4 2.8-4.8.6L15.5 14h-7l-1.3 1.6c-1.4 2.2-3.8 2-4.8-.6A5 5 0 0 1 7 8zM7 10.5v3M5.5 12h3M16 11h.01M18 13h.01"/></svg>جهازي<em id="meB" hidden></em></button><button data-z="c"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>اتصل بنا</button></nav>
 <script src="data/catalog.js"></script>
 <script src="data/kb.js"></script>
 <script src="assets/assistant.js"></script>
@@ -547,18 +547,70 @@ const STO_DEF=[{n:'PS4 — 500GB',u:408,r:30},{n:'PS4 — 625GB',u:525,r:40},{n:
 const stoDevs=()=>{try{const s=window.__zai&&window.__zai.cfg&&window.__zai.cfg.storage;return s&&s.length?s:STO_DEF}catch(e){return STO_DEF}},
 stoGet=()=>{try{return JSON.parse(localStorage.getItem('zaza_sto')||'{}')||{}}catch(e){return{}}},
 stoSet=v=>{try{localStorage.setItem('zaza_sto',JSON.stringify(v))}catch(e){}},
-stoCalc=()=>{const it=cart.filter(x=>x.st!='out'&&!String(x.id).startsWith('products|')),sz=it.map(x=>+((R[x.id]&&R[x.id].size)||x.size)||0),need=sz.reduce((a,b)=>a+b,0),miss=sz.filter(v=>!v).length,s=stoGet(),dv=stoDevs().find(d=>d.n===s.d),o={s,dv,need,miss,games:it.length};if(!dv)return o;o.empty=s.empty!==false;o.free=o.empty?dv.u:Math.max(0,Math.min(+s.free||0,dv.u));o.ready=o.empty||(s.free!==''&&s.free!=null);o.left=o.free-dv.r-need;return o},
+stoRuns=(id,c,mod)=>c==='PS5'?!id.startsWith('modded|'):c==='PS4'?!(mod===false&&id.startsWith('modded|'))&&(!id.startsWith('accounts5|')||id.includes('[Data PS4]')):true,
+stoCalc=()=>{const it=cart.filter(x=>x.st!='out'&&!String(x.id).startsWith('products|')&&stoRuns(String(x.id),stoGet().c,stoGet().mod)),sz=it.map(x=>+((R[x.id]&&R[x.id].size)||x.size)||0),need=sz.reduce((a,b)=>a+b,0),miss=sz.filter(v=>!v).length,s=stoGet(),dv=stoDevs().find(d=>d.n===s.d),o={s,dv,need,miss,games:it.length};if(!dv)return o;o.empty=s.empty!==false;o.free=o.empty?dv.u:Math.max(0,Math.min(+s.free||0,dv.u));o.ready=o.empty||(s.free!==''&&s.free!=null);o.left=o.free-dv.r-need;return o},
 stoOut=()=>{const c=stoCalc();if(!c.games)return'';if(!c.dv)return'<p class="sto-h">اختار جهازك عشان نقولك الألعاب هتكفي ولا لأ.</p>';if(!c.ready)return'<p class="sto-h">اكتب المساحة الفاضية اللي ظاهرة في جهازك.</p>';const u=c.dv.u,pc=v=>Math.max(0,Math.min(100,v/u*100)),used=u-c.free,res=Math.min(c.dv.r,c.free),gm=Math.max(0,Math.min(c.need,c.free-res)),ok=c.left>=0;
 return`<div class="sto-bar"><i class="a" style="width:${pc(used)}%"></i><i class="b" style="width:${pc(res)}%"></i><i class="c${ok?'':' no'}" style="width:${pc(gm)}%"></i></div><div class="sto-key"><span class="a">مستخدم ${szTxt(used)}</span><span class="b">محجوز ${szTxt(c.dv.r)}</span><span class="c">ألعابك ${szTxt(c.need)}</span></div><p class="sto-r ${ok?'ok':'no'}">${ok?(c.miss?'✅ المسجّل منها هيكفي':'✅ هتكفي')+'. هيفضلك '+szTxt(c.left):'❌ مش هتكفي: ناقصك '+szTxt(-c.left)+'. فضّي مساحة أو شيل لعبة من السلة'}</p>${c.miss?`<p class="sto-h">فيه ${c.miss} من الألعاب لسه مساحتها مش متسجلة، فالحساب ناقصها.</p>`:''}<p class="sto-h">جهازك بيعرض ${szTxt(u)} وهو فاضي، وبنسيب ${szTxt(c.dv.r)} للسيف داتا وتشغيل الألعاب.</p>`},
 STO_FREE=open=>`<details class="stf"${open?' open':''}><summary>🧹 نفضّي مساحة: إزاي تمسح ألعاب من غير مشاكل</summary><b>PS4</b><ol><li><bdi dir="ltr">Settings &gt; Storage &gt; System Storage &gt; Applications</bdi></li><li>دوس زرار <bdi>Options</bdi> واختار <bdi>Delete</bdi>.</li><li>علّم الألعاب اللي مش بتلعبها وبعدين <bdi>Delete</bdi> ثم <bdi>OK</bdi>.</li></ol><b>PS5</b><ol><li><bdi dir="ltr">Settings &gt; Storage &gt; Console Storage &gt; Games and Apps</bdi></li><li>علّم الألعاب ثم <bdi>Delete</bdi>.</li></ol><ul><li>مسح اللعبة مش بيمسح السيف بتاعك. ماتمسحش حاجة من <bdi>Saved Data</bdi>.</li><li>لو جهازك معدّل: ماتعملش تحديث للسيستم ولا فورمات (<bdi>Initialize</bdi>)، ده ممكن يشيل التعديل.</li><li>لو اللعبة على أكونت: امسح اللعبة بس، وماتمسحش الأكونت.</li></ul></details>`,
 stoHtml=()=>{const c=stoCalc();if(!c.games)return'';const s=c.s,empty=s.empty!==false;return`<div class="sto"><b class="sto-t">💾 هتكفي على جهازك؟</b><div class="sto-n">مساحة الألعاب في السلة: <b>${c.need?szTxt(c.need):'لسه مش متسجلة'}</b></div><select data-sd aria-label="الجهاز"><option value="">اختار الجهاز والهارد…</option>${stoDevs().map(d=>`<option value="${E(d.n)}"${d.n===s.d?' selected':''}>${E(d.n)}</option>`).join('')}</select><div class="sto-m"><button type="button" data-se="1" aria-pressed="${empty}">الهارد فاضي</button><button type="button" data-se="0" aria-pressed="${!empty}">عليه حاجات</button></div><input data-sf type="number" inputmode="decimal" min="0" placeholder="المساحة الفاضية في الجهاز (GB)" value="${E(String(s.free??''))}"${empty?' hidden':''}><div data-so aria-live="polite">${stoOut()}</div>${STO_FREE(false)}</div>`},
 stoLine=()=>{const c=stoCalc();return c.need&&c.dv?`\nمساحة الألعاب: ${szTxt(c.need)} — الجهاز: ${c.dv.n}${c.ready?(c.empty?' (فاضي)':' (الفاضي '+szTxt(c.free)+')'):''}`:''};
 const stoRefresh=()=>{const d=document.querySelector('#cd');if(!d)return;const o=d.querySelector('[data-so]');if(o)o.innerHTML=stoOut();d.querySelectorAll('a.send[data-p]').forEach(a=>a.href=wa(a.dataset.p,msg()+stoLine()));const c=stoCalc(),f=d.querySelector('.stf');if(f)f.classList.toggle('hot',!!(c.dv&&c.ready&&c.left<0))};
-document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.sto [data-sd]')){stoSet({...stoGet(),d:e.target.value});stoRefresh()}});
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('.sto [data-sd]')){stoSet({...stoGet(),d:e.target.value,c:/^PS5/.test(e.target.value)?'PS5':'PS4',mod:undefined});stoRefresh();mePaint()}});
 document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.sto [data-sf]')){stoSet({...stoGet(),free:e.target.value});stoRefresh()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sto [data-se]');if(!b)return;const empty=b.dataset.se==='1';stoSet({...stoGet(),empty});const box=b.closest('.sto');box.querySelectorAll('[data-se]').forEach(x=>x.setAttribute('aria-pressed',x===b));box.querySelector('[data-sf]').hidden=empty;stoRefresh()});
+/* ===== جهازي: يختار جهازه من شريط التنقل، ونعرض قسمه ونحسب المساحة وهو بيختار ===== */
+const meTab=s=>{const id=s.c==='PS5'?'accounts5':s.mod?'modded':'accounts';return C.tabs.some(x=>x.id===id)?id:(C.tabs.find(x=>x.kind===(s.mod?'modded':'accounts'))||C.tabs[0]).id},
+meDevs=c=>{const l=stoDevs().filter(d=>d.n.startsWith(c));return l.length?l:stoDevs()},
+meShort=n=>n.replace(/^PS[45]\s*[—-]\s*/,'');
+let meW={},meStep=1,meZ,meD,meM;
+function meInit(){if(meZ)return;meZ=document.createElement('dialog');meZ.id='mz';meZ.setAttribute('aria-label','جهازي');meD=document.createElement('dialog');meD.id='md';meD.setAttribute('aria-label','تفاصيل المساحة');meM=document.createElement('button');meM.id='dm';meM.type='button';meM.hidden=true;document.body.append(meZ,meD,meM)}
+function meWizard(){const l=meDevs(meW.c),dv=l.find(d=>d.n===meW.d)||l[0];meW.d=dv.n;meW.free=Math.min(+meW.free||0,dv.u);
+let h=`<div class="me-h"><h3>${meStep===1?'جهازك إيه؟':meStep===2?'جهازك معدّل؟':'الهارد بتاعك'}</h3><button type="button" class="me-p" data-me="${meStep===1?'close':'back'}">${meStep===1?'إغلاق':'رجوع'}</button></div>`;
+if(meStep===1)h+=`<div class="me-2">${[['PS5','assets/dev-ps5.jpg'],['PS4','assets/dev-ps4.webp']].map(([c,src])=>`<button type="button" class="me-dev" data-mc="${c}"><img src="${src}" alt="جهاز ${c}"><span>${c}</span></button>`).join('')}</div>`;
+else if(meStep===2)h+='<div class="me-2"><button type="button" class="me-o" data-mm="1">أيوه معدّل<small>قسم PS4 معدّل</small></button><button type="button" class="me-o" data-mm="0">لا مش معدّل<small>قسم أكونتات PS4</small></button></div>';
+else h+=`<p class="me-l">الحجم</p><div class="me-c">${l.map(d=>`<button type="button" class="me-o" data-md="${E(d.n)}" aria-pressed="${d.n===meW.d}"><bdi>${E(meShort(d.n))}</bdi></button>`).join('')}</div><p class="me-l">حالته</p><div class="me-2"><button type="button" class="me-o" data-me="e1" aria-pressed="${meW.empty}">فاضي خالص</button><button type="button" class="me-o" data-me="e0" aria-pressed="${!meW.empty}">عليه حاجات</button></div>${meW.empty?'':`<div class="me-big"><span id="meF">${meW.free}</span> GB فاضي</div><input type="range" id="meR" min="0" max="${dv.u}" value="${meW.free}" aria-label="المساحة الفاضية"><p class="me-n">الرقم ده تلاقيه في الجهاز: <bdi>Settings</bdi> ثم <bdi>Storage</bdi>.</p>`}<button type="button" class="me-go" data-me="ok">ورّيني ألعاب جهازي</button>`;
+meZ.innerHTML=h}
+function meOpen(edit){meInit();const s=stoGet();meW={c:s.c||'PS5',mod:!!s.mod,d:s.d,empty:s.empty!==false,free:s.free===undefined?200:s.free};meStep=edit?3:1;meWizard();meZ.showModal()}
+function meGo(){const s=stoGet(),id=meTab(s);if(location.hash.slice(1).split('/')[0]!==id)location.hash=id;else scrollTo(0,0)}
+const meN=n=>n===1?'لعبة واحدة':n===2?'لعبتين':n>10?n+' لعبة':n+' ألعاب',meSkip=()=>cart.filter(x=>!String(x.id).startsWith('products|')&&!stoRuns(String(x.id),stoGet().c,stoGet().mod)).length,
+meCartGames=()=>cart.filter(x=>x.st!='out'&&!String(x.id).startsWith('products|')&&stoRuns(String(x.id),stoGet().c,stoGet().mod)).map(x=>({id:x.id,n:x.name,s:+((R[x.id]&&R[x.id].size)||x.size)||0})).sort((a,b)=>b.s-a.s),
+meParts=c=>{const res=Math.min(c.dv.r,c.free);return[[c.dv.u-c.free,'#64748b'],[res,'#f59e0b'],[Math.max(0,Math.min(c.need,c.free-res)),c.left<0?'#f43f5e':'#2a8fff']]};
+function meDetails(){const c=stoCalc(),s=c.s;if(!c.dv)return;const L=2*Math.PI*76,u=c.dv.u;let o=0;
+const arcs=meParts(c).map(([v,col])=>{const len=Math.max(0,v)/u*L,a=`<circle cx="90" cy="90" r="76" fill="none" stroke="${col}" stroke-width="17" stroke-dasharray="${len} ${L-len}" stroke-dashoffset="${-o}"/>`;o+=len;return a}).join('');
+const g=meCartGames(),big=g.filter(x=>x.s),fix=c.left<0&&big.length?(big.filter(x=>x.s>=-c.left).pop()||big[0]):null;
+const steps=s.c==='PS5'?['Settings > Storage > Console Storage','Games and Apps','علّم الألعاب ثم Delete']:['Settings > Storage > System Storage > Applications','دوس Options واختار Delete','علّم الألعاب ثم Delete ثم OK'];
+meD.innerHTML=`<div class="me-h"><h3><bdi>${E(c.dv.n)}</bdi></h3><button type="button" class="me-p" data-me="close">إغلاق</button></div><div class="me-g"><svg width="180" height="180"><circle cx="90" cy="90" r="76" fill="none" stroke="#ffffff17" stroke-width="17"/>${arcs}</svg><div><strong style="color:${c.left<0?'#fda4af':'#6ee7b7'}">${Math.round(Math.abs(c.left)*10)/10}</strong><span>${c.left<0?'GB ناقصة':'GB فاضلين'}</span></div></div>
+<p class="me-n" style="text-align:center">مستخدم ${szTxt(u-c.free)} · محجوز للسيف والتشغيل ${szTxt(c.dv.r)} · ألعابك ${szTxt(c.need)}</p>
+${fix?`<div class="me-w">المساحة مش مكفية.<button type="button" data-mr="${E(fix.id)}">شيل ${E(fix.n)} (${szTxt(fix.s)})</button></div>`:''}
+${meSkip()?`<p class="me-n">في السلة ${meSkip()===1?'لعبة':meSkip()+' ألعاب'} لجهاز تاني، مش محسوبة هنا.</p>`:''}<p class="me-l">ألعابك في السلة</p>${g.map(x=>`<div class="me-it"><bdi>${E(x.n)}</bdi><em>${x.s?szTxt(x.s):'من غير مساحة'}</em><button type="button" data-mr="${E(x.id)}" aria-label="شيل">✕</button></div>`).join('')||'<p class="me-n">لسه ماخترتش ألعاب.</p>'}
+<p class="me-l">🧹 نفضّي مساحة</p><ol class="me-s">${steps.map(x=>`<li><bdi>${x}</bdi></li>`).join('')}</ol><p class="me-n">مسح اللعبة مش بيمسح السيف. لو اللعبة على أكونت امسح اللعبة بس.${s.c==='PS4'&&s.mod?' وجهازك معدّل: ماتعملش تحديث ولا <bdi>Initialize</bdi>.':''}</p>
+${cart.length?'<button type="button" class="me-go" data-me="cart">كمّل الطلب من السلة</button>':''}<div class="me-2"><button type="button" class="me-o" data-me="edit">تغيير جهازي</button><button type="button" class="me-o" data-me="off">إلغاء وضع جهازي</button></div>`}
+function mePaint(){const s=stoGet(),c=s.on?stoCalc():null,on=!!(c&&c.dv),here=on&&tab===meTab(s);
+const nb=document.querySelector('.zb [data-z="me"]'),bd=document.querySelector('#meB');if(bd){bd.hidden=!on;bd.textContent=on?s.c:''}if(nb)nb.setAttribute('aria-current',here);
+if(on||meZ)meInit();if(meM){meM.hidden=!here;if(here){const g=meCartGames(),miss=g.filter(x=>!x.s).length;
+meM.innerHTML=`<span class="me-r"><b style="color:${c.left<0?'#fda4af':'#fff'}">${c.left<0?'ناقصك '+szTxt(-c.left):'فاضلك '+szTxt(c.left)}</b><small>${meN(g.length)}${miss?' ('+miss+' من غير مساحة)':''} · التفاصيل ‹</small></span><span class="me-bar">${meParts(c).map(([v,col])=>`<i style="width:${Math.max(0,v)/c.dv.u*100}%;background:${col}"></i>`).join('')}</span>`}}
+document.body.classList.toggle('dmon',here);
+document.querySelectorAll('.add[data-id]').forEach(b=>{if(b.disabled)return;const id=b.dataset.id,sz=+(R[id]&&R[id].size)||0,inn=inCart(id),no=here&&!inn&&sz>0&&sz>c.left;b.classList.toggle('nofit',no);const txt=no?'مش هتكفي':inn?b.dataset.t1:b.dataset.t0;if(txt&&b.textContent!==txt)b.textContent=txt});
+if(meD&&meD.open)meDetails()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-z="me"],#dm,#mz button,#md button');if(!t)return;
+if(t.dataset.z==='me'){e.stopPropagation();const s=stoGet();if(!(s.on&&s.d)){meOpen()}else if(tab===meTab(s)){meInit();meDetails();meD.showModal()}else meGo();return}
+if(t.id==='dm'){meDetails();meD.showModal();return}
+const d=t.dataset;
+if(d.mc){if(d.mc!==meW.c)meW.d='';meW.c=d.mc;meStep=d.mc==='PS4'?2:3;meWizard()}
+else if(d.mm){meW.mod=d.mm==='1';meStep=3;meWizard()}
+else if(d.md){meW.d=d.md;meWizard()}
+else if(d.me==='e1'||d.me==='e0'){meW.empty=d.me==='e1';meWizard()}
+else if(d.me==='back'){meStep=meStep===3&&meW.c==='PS4'?2:1;meWizard()}
+else if(d.me==='ok'){stoSet({...stoGet(),c:meW.c,mod:meW.c==='PS4'?meW.mod:undefined,d:meW.d,empty:meW.empty,free:meW.free,on:true});meZ.close();meGo();setTimeout(mePaint,60)}
+else if(d.me==='close')t.closest('dialog').close()
+else if(d.me==='edit'){meD.close();meOpen(true)}
+else if(d.me==='off'){stoSet({...stoGet(),on:false});meD.close();mePaint()}
+else if(d.me==='cart'){meD.close();document.querySelector('#fab').click()}
+else if(d.mr){const i=cart.findIndex(x=>x.id===d.mr);if(i>=0){cart.splice(i,1);save();sync()}}},true);
+document.addEventListener('input',e=>{if(e.target.id==='meR'){meW.free=+e.target.value;document.querySelector('#meF').textContent=meW.free}});
+addEventListener('hashchange',()=>setTimeout(mePaint,60));setTimeout(()=>{try{mePaint()}catch(e){}},400);
 function addBtn(name,label,pr,opt,sz){const id=tab+'|'+name+'|'+(opt||''),t0=opt?`＋ ${opt} · ${pr} ج`:'＋ أضف للسلة',t1=opt?`✓ ${opt} في السلة`:'✓ في السلة';R[id]={size:sz||0,id,name,label:opt?(label?label+' - ':'')+opt:label,price:pr};return `<button class="add" data-id="${E(id)}" data-t0="${E(t0)}" data-t1="${E(t1)}" aria-pressed="${inCart(id)}">${E(inCart(id)?t1:t0)}</button>`}
-function sync(){reveal();document.querySelectorAll('.ic img:not(.ld)').forEach(m=>{const f=()=>m.classList.add('ld');m.complete?f():(m.addEventListener('load',f,{once:true}),m.addEventListener('error',f,{once:true}))});document.querySelectorAll('.add[data-id]').forEach(b=>{const on=inCart(b.dataset.id);b.setAttribute('aria-pressed',on);b.textContent=on?b.dataset.t1:b.dataset.t0});$('#fc').textContent=cart.length;$('#fab').hidden=!cart.length}
+function sync(){reveal();document.querySelectorAll('.ic img:not(.ld)').forEach(m=>{const f=()=>m.classList.add('ld');m.complete?f():(m.addEventListener('load',f,{once:true}),m.addEventListener('error',f,{once:true}))});document.querySelectorAll('.add[data-id]').forEach(b=>{const on=inCart(b.dataset.id);b.setAttribute('aria-pressed',on);b.textContent=on?b.dataset.t1:b.dataset.t0});$('#fc').textContent=cart.length;$('#fab').hidden=!cart.length;typeof mePaint=='function'&&mePaint()}
 function msg(){const cart=LV(),sec=x=>C.tabs.find(z=>z.id==x.id.split('|')[0])||{title:'أخرى',kind:''},ic={modded:'🎮',originals:'💿',accounts:'👤',products:'🔌'},gp={};cart.forEach(x=>{const s=sec(x);(gp[s.title]=gp[s.title]||{k:s.kind,l:[]}).l.push(x)});let n=0;
 const nm=(x,s)=>x.name+(x.label&&x.label!=s?' ('+x.label.replace(s+' - ','')+')':''),all=cart.every(x=>x.price),t=cart.reduce((s,x)=>s+(+x.price||0),0),w=c=>c==1?'طلب':c==2?'طلبين':c<11?'طلبات':'طلب';
 return 'السلام عليكم 👋\nعايز أطلب من كتالوج ZAZA:\n\n'+Object.entries(gp).map(([s,o])=>`${ic[o.k]||'🛒'} *${s}*\n`+o.l.map(x=>`${++n}) ${nm(x,s)}${x.price?' - '+x.price+' ج':''}`).join('\n')).join('\n\n')+'\n\n'+(all&&cart.length?`*الإجمالي: ${t} ج* (${cart.length==1?'طلب':cart.length==2?'طلبين':cart.length+' '+w(cart.length)})`:`*عدد الطلبات: ${cart.length}*\nباقي الأسعار نأكدها معاك`)+'\nممكن تأكدلي التوافر وطريقة الدفع؟'}
@@ -961,6 +1013,28 @@ f.animate([{transform:'scale(1)'},{transform:'scale(1.22)',boxShadow:'0 0 0 8px 
 .sto-h{margin:4px 0 0;font-size:12.5px;color:#9fb1d6}
 .stf.hot summary{color:#fda4af}
 .stf{border-top:1px solid #ffffff14;padding-top:8px;font-size:13.5px;color:#cfdcf7}.stf summary{cursor:pointer;font-weight:800;color:#fff;min-height:32px}.stf ol,.stf ul{margin:4px 0 8px;padding-inline-start:20px;line-height:1.8}
+</style>
+<style id="v33">
+.zb [data-z="me"]{position:relative}.zb [data-z="me"][aria-current="true"]{color:#7cc0ff;background:#0f2a57;border-radius:14px}
+#meB{position:absolute;top:2px;left:calc(50% + 4px);font:800 9.5px/1.6 Tajawal,sans-serif;font-style:normal;background:#2a8fff;color:#fff;border-radius:99px;padding:0 5px}
+#dm{position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:19;max-width:480px;margin:0 auto;padding:9px 12px;border-radius:16px;border:1px solid #2a4f8f;background:#0a1534f7;color:#fff;font:700 14px Tajawal,system-ui,sans-serif;cursor:pointer;text-align:start;box-shadow:0 8px 24px #000a}
+#dm[hidden]{display:none}.me-r{display:flex;justify-content:space-between;align-items:center;gap:8px}.me-r b{font-size:16px}.me-r small{color:#93a9cf;font-size:12px}
+.me-bar{display:flex;height:9px;border-radius:99px;background:#ffffff17;overflow:hidden;margin-top:6px}.me-bar i{height:100%;transition:width .35s}
+body.dmon .zfab,body.dmon .up{margin-bottom:66px}body.dmon .fab{margin-bottom:20px}body.dmon main{padding-bottom:90px}
+.add.nofit{background:#3a0f1c!important;color:#fda4af!important;box-shadow:inset 0 0 0 1.5px #f43f5e88!important}
+.me-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.me-h h3{margin:0}
+.me-p{border:1px solid #2a4f8f;background:#0b1330;color:#fff;border-radius:99px;padding:6px 14px;font:800 13px Tajawal,sans-serif}
+.me-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.me-c{display:flex;flex-wrap:wrap;gap:8px}.me-c .me-o{flex:1;min-width:72px}
+.me-o{border:1px solid #2a4f8f;background:#0b1330;color:#fff;border-radius:16px;padding:13px 8px;font:800 14px Tajawal,sans-serif}.me-o small{display:block;color:#93a9cf;font-weight:500}
+.me-o[aria-pressed="true"]{border-color:#5aa9ff;background:linear-gradient(135deg,#123d80,#0a2a5e);box-shadow:0 0 18px -6px #2a8fff}
+.me-dev{border:1px solid #2a4f8f;border-radius:20px;overflow:hidden;padding:0;background:radial-gradient(circle at 50% 35%,#1b4fa8,#050b22 72%);color:#fff;font:800 18px Tajawal,sans-serif}.me-dev img{display:block;width:100%;aspect-ratio:1;object-fit:contain;padding:6px}.me-dev span{display:block;padding:8px;background:#0b1330cc}
+.me-l{margin:14px 0 8px;color:#93a9cf;font-weight:800;font-size:14px}.me-n{margin:8px 0;color:#93a9cf;font-size:12.5px}
+.me-big{font-size:28px;font-weight:800;text-align:center;margin-top:10px}#meR{width:100%;accent-color:#2a8fff;direction:ltr;height:32px}
+.me-go{width:100%;margin-top:14px;border:0;border-radius:16px;padding:14px;color:#fff;font:800 16px Tajawal,sans-serif;background:linear-gradient(135deg,#2a8fff,#0057d6)}
+.me-g{position:relative;width:180px;margin:12px auto 0}.me-g svg{transform:rotate(-90deg);display:block}.me-g>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.me-g strong{font-size:34px;line-height:1.1}
+.me-w{border:1px solid #f43f5e77;background:#2a0b16;border-radius:16px;padding:12px;margin-top:10px}.me-w button{margin-top:8px;width:100%;border:0;border-radius:12px;padding:11px;color:#fff;background:#be123c;font:800 14px Tajawal,sans-serif}
+.me-it{display:grid;grid-template-columns:1fr auto 36px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff12}.me-it em{font-style:normal;color:#93a9cf;font-size:13px}.me-it button{border:0;background:none;color:#fda4af;font-size:18px;min-height:36px}
+.me-s{padding-inline-start:20px;line-height:1.9;font-size:14px}
 </style>
 </body>
 </html>
